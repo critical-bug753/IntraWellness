@@ -1,0 +1,29 @@
+# Android / Gradle build output
+.gradle/
+.gradle-user/
+build/
+*/build/
+local.properties
+
+# Local credentials and environment configuration
+local-secrets.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+
+# Android Studio machine-specific state
+.idea/
+*.iml
+
+# Generated crash logs and local rollback snapshots
+hs_err_pid*.log
+replay_pid*.log
+rollback/
+supabase/.temp/
+supabase/.branches/
+
+# Operating system files
+.DS_Store
+Thumbs.db

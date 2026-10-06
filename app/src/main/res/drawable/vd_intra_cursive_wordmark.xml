@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="50dp"
+    android:viewportWidth="240"
+    android:viewportHeight="100">
+
+    <!-- Cursive Monoline Path for "Intra" -->
+    <path
+        android:strokeColor="@color/intra_primary"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="
+            M 36,44 
+            C 28,34 35,18 48,18 
+            C 62,18 64,36 56,54 
+            C 46,74 30,86 20,86 
+            C 14,86 16,74 24,62 
+            L 42,32 
+            C 44,28 48,28 50,32 
+            L 52,68 
+            C 53,74 58,78 64,78 
+            C 72,78 78,70 82,60 
+            M 82,60 
+            L 92,36 
+            L 92,76 
+            C 92,78 96,80 100,78 
+            C 106,75 110,68 114,56 
+            M 114,56 
+            L 122,38 
+            L 122,76 
+            C 122,78 126,80 130,76 
+            C 136,70 140,58 144,46 
+            M 136,50 
+            L 152,50 
+            M 152,58 
+            C 152,48 158,40 168,40 
+            C 174,40 178,44 178,50 
+            C 178,60 172,76 168,76 
+            C 165,76 166,70 170,62 
+            L 182,42 
+            M 182,62 
+            C 186,52 196,44 206,44 
+            C 214,44 218,50 216,60 
+            C 214,72 204,78 194,78 
+            C 186,78 184,72 188,64 
+            C 192,54 202,46 212,46 
+            L 218,46 
+            L 214,76 
+            C 214,78 220,80 226,76" />
+
+    <!-- T-Cross & Diacritic flourish -->
+    <path
+        android:strokeColor="@color/intra_primary"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M 112,46 Q 128,42 144,46" />
+</vector>

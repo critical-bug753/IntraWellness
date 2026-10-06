@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Intra</string>
+    <string name="tagline">Your Inner Journey</string>
+    <string name="safe_encrypted">SAFE &amp; ENCRYPTED</string>
+    <string name="privacy_statement">We honor your quiet space. Your personal reflections remain private and protected.</string>
+    <string name="medical_disclaimer">Intra offers general wellbeing suggestions, not medical advice.</string>
+    <string name="continue_btn">Continue</string>
+    <string name="log_in">Already have an account? Log in</string>
+    <string name="sign_up">Need an account? Sign up</string>
+</resources>

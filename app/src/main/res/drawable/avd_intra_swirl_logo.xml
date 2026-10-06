@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/vd_intra_swirl_logo">
+
+    <!-- Target 1: Ambient Background Glow Breathing -->
+    <target
+        android:name="groupAmbientGlow"
+        android:animation="@animator/animator_ambient_glow_breathe_8s" />
+
+    <!-- Target 2: Outer Ribbon Loop (28-Second Smooth Clockwise Rotation) -->
+    <target
+        android:name="groupOuterSwirl"
+        android:animation="@animator/animator_swirl_clockwise_28s" />
+
+    <!-- Target 3: Middle Ribbon Loop (22-Second Counter-Clockwise Rotation) -->
+    <target
+        android:name="groupMidSwirl"
+        android:animation="@animator/animator_swirl_counter_22s" />
+
+    <!-- Target 4: Inner Swirl Loop (16-Second Faster Clockwise Rotation) -->
+    <target
+        android:name="groupInnerSwirl"
+        android:animation="@animator/animator_swirl_inner_16s" />
+
+    <!-- Target 5: Center Luminous Orb Radiance Pulse -->
+    <target
+        android:name="groupCenterOrb"
+        android:animation="@animator/animator_center_orb_radiance_4s" />
+
+</animated-vector>

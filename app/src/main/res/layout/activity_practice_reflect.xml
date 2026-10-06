@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_ethereal_zen_gradient"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageButton
+            android:id="@+id/btnClosePractice"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="start"
+            android:background="@drawable/bg_circle_soft_button"
+            android:contentDescription="Close practice"
+            android:padding="12dp"
+            android:src="@drawable/ic_close" />
+
+        <TextView
+            android:id="@+id/tvReflectTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:text="Make room for how you feel"
+            android:textColor="@color/intra_text_headline"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvReflectPrompt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_glass_card_highlight"
+            android:padding="20dp"
+            android:text="What is one thing your mood, body, or creativity might be asking for today?"
+            android:textColor="@color/intra_text_headline"
+            android:textSize="17sp" />
+
+        <EditText
+            android:id="@+id/etReflectNote"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_input_field"
+            android:gravity="top|start"
+            android:hint="A few words are enough…"
+            android:inputType="textCapSentences|textMultiLine"
+            android:padding="16dp"
+            android:textColor="@color/intra_text_headline"
+            android:textColorHint="@color/intra_text_muted"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/tvReflectSaved"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Your reflection is saved on this device. Thank you for checking in."
+            android:textColor="@color/intra_emerald_accent"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReflectComplete"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_btn_primary_gradient"
+            android:backgroundTint="@null"
+            android:text="Save reflection"
+            android:textColor="@color/intra_text_white"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:cornerRadius="18dp" />
+    </LinearLayout>
+</ScrollView>

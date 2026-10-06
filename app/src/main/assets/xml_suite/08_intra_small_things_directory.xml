@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen_manifest>
+  <metadata>
+    <screen_identifier>intra_small_things_directory</screen_identifier>
+    <screen_title>Small Things You Can Try (10 Micro-Practices)</screen_title>
+    <screen_category>Core Experience</screen_category>
+    <screen_description>Sanctuary list of 10 gentle micro-practices to anchor the nervous system with individual try action buttons and no pressure philosophy.</screen_description>
+    <file_name>08_intra_small_things_directory.xml</file_name>
+    <structure_pattern>flat_element_property_tags</structure_pattern>
+    <total_elements>10</total_elements>
+    <responsive_platforms>mobile, tablet, desktop</responsive_platforms>
+  </metadata>
+  <animations>
+    <animation_binding>
+      <binding_index>1</binding_index>
+      <animation_name>listItemSlideIn</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>2</binding_index>
+      <animation_name>cardHoverElevate</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>3</binding_index>
+      <animation_name>tagPulse</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+  </animations>
+  <elements>
+    <element>
+      <identifier>small_things_practice_1_walk_outside</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>Walk outside practice</accessibility_label>
+      <text_content>Walk outside - Fresh air and gentle movement can lift your energy.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>nature_people</icon_name>
+      <icon_color>#059669</icon_color>
+      <interactive_action>startPractice(walk_outside)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_2_talk_friend</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>Talk with a friend practice</accessibility_label>
+      <text_content>Talk with a friend - Connection with someone you trust can ease a heavy day.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>forum</icon_name>
+      <icon_color>#b23a5e</icon_color>
+      <interactive_action>startPractice(talk_friend)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_3_journal</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>Journal practice</accessibility_label>
+      <text_content>Journal - Getting thoughts onto paper can make them feel lighter.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>auto_stories</icon_name>
+      <icon_color>#b23a5e</icon_color>
+      <interactive_action>startPractice(journal)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_4_box_breathing</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>Box breathing practice</accessibility_label>
+      <text_content>Box breathing - Even 4-count breaths help your body slow down.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>crop_square</icon_name>
+      <icon_color>#0e7490</icon_color>
+      <interactive_action>openBoxBreathingDetail</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_5_478_breathing</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>4-7-8 breathing practice</accessibility_label>
+      <text_content>4-7-8 breathing - A longer exhale helps you settle before rest.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>waves</icon_name>
+      <icon_color>#0369a1</icon_color>
+      <interactive_action>startPractice(breathing_478)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_6_twomin_reset</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>2-minute breathing reset</accessibility_label>
+      <text_content>2-minute breathing reset - A quick pause to reset between tasks.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>hourglass_empty</icon_name>
+      <icon_color>#0891b2</icon_color>
+      <interactive_action>startPractice(reset_2min)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_7_guided_meditation</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>Guided meditation practice</accessibility_label>
+      <text_content>Guided meditation - A voice leads you through a short, calm pause.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>record_voice_over</icon_name>
+      <icon_color>#0f766e</icon_color>
+      <interactive_action>startPractice(guided_meditation)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_8_meditation_music</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>Meditation with music practice</accessibility_label>
+      <text_content>Meditation with music - Soft sound to focus on while you settle.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>graphic_eq</icon_name>
+      <icon_color>#059669</icon_color>
+      <interactive_action>startPractice(meditation_music)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_9_silent_meditation</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>Silent meditation practice</accessibility_label>
+      <text_content>Silent meditation - Sit quietly and let your thoughts pass by.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>self_improvement</icon_name>
+      <icon_color>#334155</icon_color>
+      <interactive_action>startPractice(silent_meditation)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>small_things_practice_10_light_tidying</identifier>
+      <element_type>list_card_practice</element_type>
+      <category>micro_practice</category>
+      <parent_scope>practices_list</parent_scope>
+      <accessibility_label>Light tidying practice</accessibility_label>
+      <text_content>Light tidying - Clearing one small space can clear your head too.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,30,50,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>cleaning_services</icon_name>
+      <icon_color>#047857</icon_color>
+      <interactive_action>startPractice(light_tidying)</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+  </elements>
+</screen_manifest>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Primary & Secondary Accents -->
+    <color name="intra_primary">#0D54C8</color>
+    <color name="intra_primary_variant">#0096C7</color>
+    <color name="intra_cyan_accent">#00B4D8</color>
+    <color name="intra_cyan_light">#E0F7FA</color>
+    <color name="intra_emerald_accent">#2D5243</color>
+    <color name="intra_teal_soft">#52B788</color>
+
+    <!-- Surfaces & Backgrounds -->
+    <color name="intra_surface_light">#F8F9FF</color>
+    <color name="intra_surface_dim">#EEF4FF</color>
+    <color name="intra_surface_container">#FFFFFF</color>
+    <color name="intra_card_bg">#FFFFFF</color>
+    <color name="intra_stroke_subtle">#EEF4FF</color>
+    <color name="intra_stroke_accent">#D7E6FD</color>
+    <color name="intra_field_bg">#EBF6FC</color>
+
+    <!-- Typography -->
+    <color name="intra_text_headline">#0D1E3A</color>
+    <color name="intra_text_body">#536471</color>
+    <color name="intra_text_muted">#8A9AA8</color>
+    <color name="intra_text_white">#FFFFFF</color>
+
+    <!-- 8 Pastels Emotion Palette (Year Flow & Check-in) -->
+    <color name="mood_happy">#FDE047</color>
+    <color name="mood_excited">#F87171</color>
+    <color name="mood_energized">#FDBA74</color>
+    <color name="mood_calm">#86EFAC</color>
+    <color name="mood_anxious">#C4B5FD</color>
+    <color name="mood_stressed">#FCA5A5</color>
+    <color name="mood_sad">#93C5FD</color>
+    <color name="mood_angry">#FB923C</color>
+    <color name="mood_unlogged">#E2E8F0</color>
+
+    <!-- Somatic Badges -->
+    <color name="chip_grounded_bg">#D1F5EA</color>
+    <color name="chip_grounded_text">#166534</color>
+    <color name="chip_light_bg">#EEF4FF</color>
+    <color name="chip_light_text">#0D54C8</color>
+    <color name="chip_centered_bg">#E0F2FE</color>
+    <color name="chip_centered_text">#0284C7</color>
+    <color name="chip_spacious_bg">#F3E8FF</color>
+    <color name="chip_spacious_text">#6B21A8</color>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="radius_pill">9999dp</dimen>
+    <dimen name="radius_card_outer">28dp</dimen>
+    <dimen name="radius_card_inner">20dp</dimen>
+    <dimen name="radius_input">16dp</dimen>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base Material 3 Theme for Intra Sanctuary -->
+    <style name="Theme.Intra" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/intra_primary</item>
+        <item name="colorPrimaryVariant">@color/intra_primary_variant</item>
+        <item name="colorSecondary">@color/intra_cyan_accent</item>
+        <item name="colorSurface">@color/intra_surface_light</item>
+        <item name="android:colorBackground">@color/intra_surface_light</item>
+        
+        <!-- Status bar and window styling -->
+        <item name="android:statusBarColor">@color/intra_surface_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/intra_bottom_nav_bg</item>
+        
+        <!-- Smooth calming Activity Transitions -->
+        <item name="android:windowAnimationStyle">@style/IntraActivityAnimation</item>
+    </style>
+
+    <style name="Theme.IntraWellness" parent="Theme.Intra" />
+
+    <!-- Activity Transition Animation Set -->
+    <style name="IntraActivityAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/anim_slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/anim_slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/anim_slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/anim_slide_out_right</item>
+    </style>
+
+    <!-- UI Tag & Harbor Chips -->
+    <style name="TagChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_pill_chip_inactive</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:textColor">@color/intra_text_headline</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HarborChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_pill_chip_inactive</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:textColor">@color/intra_text_headline</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

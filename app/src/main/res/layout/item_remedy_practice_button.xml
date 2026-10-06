@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_start_practice_action"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/bg_btn_primary_gradient"
+    android:backgroundTint="@null"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:paddingHorizontal="16dp"
+    android:text="1 · Guided breathing"
+    android:textColor="@color/intra_text_white"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    app:cornerRadius="18dp" />

@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen_manifest>
+  <metadata>
+    <screen_identifier>intra_habit_entry_modal</screen_identifier>
+    <screen_title>Habit Entry Modal &amp; Check-in</screen_title>
+    <screen_category>Habits &amp; Practice</screen_category>
+    <screen_description>Full emotional check-in surface with 8 pastel mood buttons, sunken reflection input, save check-in CTA, and 7 habit log interactive tabs with sliders, counters, and crisis support.</screen_description>
+    <file_name>07_intra_habit_entry_modal.xml</file_name>
+    <structure_pattern>flat_element_property_tags</structure_pattern>
+    <total_elements>6</total_elements>
+    <responsive_platforms>mobile, tablet, desktop</responsive_platforms>
+  </metadata>
+  <animations>
+    <animation_binding>
+      <binding_index>1</binding_index>
+      <animation_name>moodScaleRimGlow</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>2</binding_index>
+      <animation_name>rangeSliderThumbTransition</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>3</binding_index>
+      <animation_name>saveButtonStateTransform</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>4</binding_index>
+      <animation_name>modalSlideUp</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+  </animations>
+  <elements>
+    <element>
+      <identifier>modal_mood_btn_happy</identifier>
+      <element_type>mood_button</element_type>
+      <category>emotion_palette</category>
+      <parent_scope>mood_grid_8</parent_scope>
+      <accessibility_label>Select Happy mood</accessibility_label>
+      <text_content>Happy</text_content>
+      <semantic_role>radio</semantic_role>
+      <layout_width>56dp</layout_width>
+      <layout_height>56dp</layout_height>
+      <layout_alignment>center</layout_alignment>
+      <layout_padding>0dp</layout_padding>
+      <layout_margin>4dp</layout_margin>
+      <background_color>#FBE596</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>4px 4px 10px rgba(166, 180, 185, 0.4), -4px -4px 10px rgba(255, 255, 255, 0.9)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>10sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#544102</text_color>
+      <text_alignment>center</text_alignment>
+      <icon_name>sentiment_satisfied</icon_name>
+      <icon_color>#544102</icon_color>
+      <interactive_action>selectMood(happy)</interactive_action>
+      <responsive_mobile>w-14 h-14 rounded-full</responsive_mobile>
+      <responsive_tablet>w-16 h-16 rounded-full</responsive_tablet>
+    </element>
+    <element>
+      <identifier>modal_mood_btn_calm_active</identifier>
+      <element_type>mood_button_active</element_type>
+      <category>emotion_palette</category>
+      <parent_scope>mood_grid_8</parent_scope>
+      <accessibility_label>Calm mood selected</accessibility_label>
+      <text_content>Calm</text_content>
+      <semantic_role>radio</semantic_role>
+      <layout_width>56dp</layout_width>
+      <layout_height>56dp</layout_height>
+      <layout_alignment>center</layout_alignment>
+      <layout_padding>0dp</layout_padding>
+      <layout_margin>4dp</layout_margin>
+      <background_color>#A7E2DC</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>3.5dp</border_width>
+      <border_color>#06B6D4</border_color>
+      <elevation_shadow>0 6px 16px rgba(6,182,212,0.3)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>10sp</font_size>
+      <font_weight>700</font_weight>
+      <text_color>#004e5c</text_color>
+      <text_alignment>center</text_alignment>
+      <icon_name>nature_people</icon_name>
+      <icon_color>#004e5c</icon_color>
+      <interactive_action>selectMood(calm)</interactive_action>
+      <animation_type>moodScaleRimGlow</animation_type>
+      <animation_duration>300ms</animation_duration>
+      <animation_easing>ease-out</animation_easing>
+      <responsive_mobile>w-14 h-14 rounded-full scale-105</responsive_mobile>
+      <responsive_tablet>w-16 h-16 rounded-full scale-105</responsive_tablet>
+    </element>
+    <element>
+      <identifier>modal_reflection_input_field</identifier>
+      <element_type>text_input_sunken</element_type>
+      <category>form_input</category>
+      <parent_scope>mood_card_container</parent_scope>
+      <accessibility_label>Quiet reflection note input</accessibility_label>
+      <text_content>A quiet reflection from today...</text_content>
+      <semantic_role>textbox</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>48dp</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>horizontal:14dp</layout_padding>
+      <layout_margin>top:16dp,bottom:16dp</layout_margin>
+      <background_color>rgba(238, 242, 241, 0.8)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.6)</border_color>
+      <elevation_shadow>inset 2px 3px 6px rgba(15, 23, 42, 0.06), inset -2px -2px 5px rgba(255, 255, 255, 0.8)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>400</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>edit_note</icon_name>
+      <icon_color>#00687a</icon_color>
+      <interactive_action>updateReflectionText</interactive_action>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>modal_cta_save_checkin</identifier>
+      <element_type>button_primary</element_type>
+      <category>action_control</category>
+      <parent_scope>mood_card_container</parent_scope>
+      <accessibility_label>Save check-in note</accessibility_label>
+      <text_content>Save check-in</text_content>
+      <semantic_role>button</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>56dp</layout_height>
+      <layout_alignment>center_horizontal</layout_alignment>
+      <layout_padding>horizontal:24dp</layout_padding>
+      <layout_margin>bottom:12dp</layout_margin>
+      <background_color>#1E40AF</background_color>
+      <background_gradient>linear-gradient(135deg, #1E40AF 0%, #06B6D4 100%)</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>0 8px 20px rgba(6,182,212,0.35)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>18sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#ffffff</text_color>
+      <text_alignment>center</text_alignment>
+      <icon_name>check</icon_name>
+      <icon_color>#ffffff</icon_color>
+      <interactive_action>saveHabitCheckin</interactive_action>
+      <responsive_mobile>w-full h-14 rounded-full</responsive_mobile>
+      <responsive_tablet>w-full h-14 rounded-full</responsive_tablet>
+    </element>
+    <element>
+      <identifier>modal_slider_stress_level</identifier>
+      <element_type>slider_neomorphic</element_type>
+      <category>habit_logger</category>
+      <parent_scope>habit_card_stress</parent_scope>
+      <accessibility_label>Anxiety and stress level slider</accessibility_label>
+      <text_content>Level 2 - Mild</text_content>
+      <semantic_role>slider</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>28dp</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>horizontal:8dp</layout_padding>
+      <layout_margin>vertical:12dp</layout_margin>
+      <background_color>#e0e3e2</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>inset 0 1px 3px rgba(0,0,0,0.1)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>12sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#00687a</text_color>
+      <text_alignment>center</text_alignment>
+      <interactive_action>updateStressLevel</interactive_action>
+      <responsive_mobile>w-full py-2</responsive_mobile>
+      <responsive_tablet>w-full py-3</responsive_tablet>
+    </element>
+    <element>
+      <identifier>modal_water_tracker_row</identifier>
+      <element_type>hydration_counter</element_type>
+      <category>habit_logger</category>
+      <parent_scope>habit_card_water</parent_scope>
+      <accessibility_label>Water intake tracker 6 of 8 glasses</accessibility_label>
+      <text_content>6 of 8 glasses</text_content>
+      <semantic_role>status</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>56dp</layout_height>
+      <layout_alignment>center_horizontal</layout_alignment>
+      <layout_padding>12dp</layout_padding>
+      <layout_margin>vertical:8dp</layout_margin>
+      <background_color>rgba(255,255,255,0.9)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>#ffffff</border_color>
+      <elevation_shadow>none</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#00687a</text_color>
+      <text_alignment>center</text_alignment>
+      <icon_name>water_drop</icon_name>
+      <icon_color>#00687a</icon_color>
+      <interactive_action>adjustHydrationCount</interactive_action>
+      <responsive_mobile>p-3 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+  </elements>
+</screen_manifest>

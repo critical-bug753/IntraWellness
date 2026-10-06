@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen_manifest>
+  <metadata>
+    <screen_identifier>intra_my_patterns_year_flow</screen_identifier>
+    <screen_title>My Patterns (2024 Year Flow &amp; Review)</screen_title>
+    <screen_category>Insights &amp; Research</screen_category>
+    <screen_description>Annual 12-month by 31-day retrospective matrix grid with palette mode toggle (Pastels / Monochromatic Teal), tap tooltips, and monthly reviews.</screen_description>
+    <file_name>10_intra_my_patterns_year_flow.xml</file_name>
+    <structure_pattern>flat_element_property_tags</structure_pattern>
+    <total_elements>4</total_elements>
+    <responsive_platforms>mobile, tablet, desktop</responsive_platforms>
+  </metadata>
+  <animations>
+    <animation_binding>
+      <binding_index>1</binding_index>
+      <animation_name>matrixCellHoverScale</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>2</binding_index>
+      <animation_name>paletteTransition</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>3</binding_index>
+      <animation_name>tooltipFadeIn</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+  </animations>
+  <elements>
+    <element>
+      <identifier>patterns_matrix_grid_12x31</identifier>
+      <element_type>matrix_flow_grid</element_type>
+      <category>data_visualization</category>
+      <parent_scope>patterns_card_container</parent_scope>
+      <accessibility_label>366-day calendar flow matrix</accessibility_label>
+      <text_content>12 months by 31 days data matrix</text_content>
+      <semantic_role>grid</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center</layout_alignment>
+      <layout_padding>8dp</layout_padding>
+      <layout_margin>vertical:12dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.4)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.6)</border_color>
+      <elevation_shadow>inset 0 1px 3px rgba(0,0,0,0.04)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>none</font_family>
+      <font_size>none</font_size>
+      <font_weight>none</font_weight>
+      <text_color>none</text_color>
+      <text_alignment>center</text_alignment>
+      <interactive_action>inspectDateRhythm</interactive_action>
+      <responsive_mobile>p-2 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>patterns_palette_toggle_button</identifier>
+      <element_type>button_toggle</element_type>
+      <category>view_control</category>
+      <parent_scope>patterns_card_header</parent_scope>
+      <accessibility_label>Switch palette mode between Mood pastel and Teal scale</accessibility_label>
+      <text_content>Teal scale</text_content>
+      <semantic_role>button</semantic_role>
+      <layout_width>wrap_content</layout_width>
+      <layout_height>32dp</layout_height>
+      <layout_alignment>end</layout_alignment>
+      <layout_padding>horizontal:12dp</layout_padding>
+      <layout_margin>0dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.8)</border_color>
+      <elevation_shadow>0 1px 3px rgba(0,0,0,0.04)</elevation_shadow>
+      <backdrop_filter>blur(8dp)</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>11sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#444652</text_color>
+      <text_alignment>center</text_alignment>
+      <icon_name>tune</icon_name>
+      <icon_color>#00687a</icon_color>
+      <interactive_action>toggleColorPaletteMode</interactive_action>
+      <responsive_mobile>px-3 py-1 text-[11px]</responsive_mobile>
+      <responsive_tablet>px-4 py-1.5 text-xs</responsive_tablet>
+    </element>
+    <element>
+      <identifier>patterns_review_card_march</identifier>
+      <element_type>card_month_review</element_type>
+      <category>retrospective_item</category>
+      <parent_scope>month_review_section</parent_scope>
+      <accessibility_label>March review: Mostly Calm &amp; Steady, 22 calm days</accessibility_label>
+      <text_content>March: Mostly Calm &amp; Steady (22 calm days)</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>center_vertical</layout_alignment>
+      <layout_padding>14dp</layout_padding>
+      <layout_margin>bottom:10dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.8)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,0,0,0.02)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>chevron_right</icon_name>
+      <icon_color>#757684</icon_color>
+      <responsive_mobile>p-3.5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-4 rounded-2xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>patterns_card_mindful_observation</identifier>
+      <element_type>card_callout_observation</element_type>
+      <category>insight_card</category>
+      <parent_scope>insights_section</parent_scope>
+      <accessibility_label>Mindful observation note</accessibility_label>
+      <text_content>Your sleep and energy have trended lower for the past 10 days. Patterns can help you notice. They aren&apos;t a diagnosis.</text_content>
+      <semantic_role>note</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>16dp</layout_padding>
+      <layout_margin>vertical:12dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.75)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.8)</border_color>
+      <elevation_shadow>0 4px 20px rgba(0,104,122,0.04)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>400</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>auto_awesome</icon_name>
+      <icon_color>#005236</icon_color>
+      <responsive_mobile>p-4 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-5 rounded-2xl</responsive_tablet>
+    </element>
+  </elements>
+</screen_manifest>

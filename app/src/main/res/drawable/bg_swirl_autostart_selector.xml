@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/state_animating"
+        android:drawable="@drawable/avd_intra_swirl_logo"
+        android:state_window_focused="true" />
+    <item
+        android:id="@+id/state_default"
+        android:drawable="@drawable/vd_intra_swirl_logo" />
+</animated-selector>

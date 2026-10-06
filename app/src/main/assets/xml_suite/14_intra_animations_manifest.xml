@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<animations_manifest>
+  <metadata>
+    <manifest_title>Intra Kinetic &amp; Transition Animations Specification</manifest_title>
+    <format>flat_animation_keyframes</format>
+    <file_name>14_intra_animations_manifest.xml</file_name>
+    <total_animations>12</total_animations>
+  </metadata>
+  <animation_definitions>
+    <animation>
+      <identifier>anim_pulse_ring_halo</identifier>
+      <name>pulseRingHalo</name>
+      <duration>5000ms</duration>
+      <timing_function>cubic-bezier(0.4, 0, 0.2, 1)</timing_function>
+      <iteration>infinite</iteration>
+      <description>Concentric breathing ring subtle expansion and contraction</description>
+      <keyframe_0>transform: scale(0.96); opacity: 0.55;</keyframe_0>
+      <keyframe_50>transform: scale(1.04); opacity: 0.85;</keyframe_50>
+      <keyframe_100>transform: scale(0.96); opacity: 0.55;</keyframe_100>
+    </animation>
+    <animation>
+      <identifier>anim_ambient_gaze_atmosphere</identifier>
+      <name>ambientGazeAtmosphere</name>
+      <duration>6000ms</duration>
+      <timing_function>ease-in-out</timing_function>
+      <iteration>infinite_alternate</iteration>
+      <description>Soft radial ethereal background atmospheric breathing diffusion</description>
+      <keyframe_0>opacity: 0.6; filter: blur(36px);</keyframe_0>
+      <keyframe_50>opacity: 0.9; filter: blur(48px);</keyframe_50>
+      <keyframe_100>opacity: 0.6; filter: blur(36px);</keyframe_100>
+    </animation>
+    <animation>
+      <identifier>anim_swirl_clockwise</identifier>
+      <name>gentleSpinClockwise</name>
+      <duration>28000ms</duration>
+      <timing_function>linear</timing_function>
+      <iteration>infinite</iteration>
+      <description>Continuous gentle rotational ribbon flow for branding logo</description>
+      <keyframe_0>transform: rotate(0deg);</keyframe_0>
+      <keyframe_100>transform: rotate(360deg);</keyframe_100>
+    </animation>
+    <animation>
+      <identifier>anim_swirl_counter</identifier>
+      <name>gentleSpinCounter</name>
+      <duration>22000ms</duration>
+      <timing_function>linear</timing_function>
+      <iteration>infinite</iteration>
+      <description>Counter-rotating middle ribbon layer creating moire depth</description>
+      <keyframe_0>transform: rotate(0deg);</keyframe_0>
+      <keyframe_100>transform: rotate(-360deg);</keyframe_100>
+    </animation>
+    <animation>
+      <identifier>anim_orb_radiance</identifier>
+      <name>orbRadiance</name>
+      <duration>4000ms</duration>
+      <timing_function>ease-in-out</timing_function>
+      <iteration>infinite</iteration>
+      <description>Luminous core orb respiration with dual cyan-mint glow shift</description>
+      <keyframe_0>transform: scale(0.92); filter: drop-shadow(0 0 12px rgba(6,182,212,0.7));</keyframe_0>
+      <keyframe_50>transform: scale(1.08); filter: drop-shadow(0 0 22px rgba(16,185,129,0.85));</keyframe_50>
+      <keyframe_100>transform: scale(0.92); filter: drop-shadow(0 0 12px rgba(6,182,212,0.7));</keyframe_100>
+    </animation>
+    <animation>
+      <identifier>anim_mood_scale_rim_glow</identifier>
+      <name>moodScaleRimGlow</name>
+      <duration>300ms</duration>
+      <timing_function>cubic-bezier(0.34, 1.56, 0.64, 1)</timing_function>
+      <iteration>1</iteration>
+      <description>Spring tactile response when tapping emotion selection discs</description>
+      <keyframe_0>transform: scale(0.95); box-shadow: 0 0 0 0px #06B6D4;</keyframe_0>
+      <keyframe_100>transform: scale(1.05); box-shadow: 0 0 0 3.5px #06B6D4, 0 6px 16px rgba(6,182,212,0.3);</keyframe_100>
+    </animation>
+    <animation>
+      <identifier>anim_button_active_scale</identifier>
+      <name>ctaButtonPress</name>
+      <duration>150ms</duration>
+      <timing_function>ease-out</timing_function>
+      <iteration>1</iteration>
+      <description>Haptic tactile depression for 56px gradient pill buttons</description>
+      <keyframe_0>transform: scale(1.0);</keyframe_0>
+      <keyframe_100>transform: scale(0.98);</keyframe_100>
+    </animation>
+  </animation_definitions>
+</animations_manifest>

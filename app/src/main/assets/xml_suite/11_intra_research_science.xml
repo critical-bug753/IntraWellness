@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen_manifest>
+  <metadata>
+    <screen_identifier>intra_research_science</screen_identifier>
+    <screen_title>The Science Behind Intra (Peer-Reviewed Research)</screen_title>
+    <screen_category>Insights &amp; Research</screen_category>
+    <screen_description>Foundations of Intra based on published research in behavioral medicine, habit formation, digital wellbeing, and circadian science.</screen_description>
+    <file_name>11_intra_research_science.xml</file_name>
+    <structure_pattern>flat_element_property_tags</structure_pattern>
+    <total_elements>4</total_elements>
+    <responsive_platforms>mobile, tablet, desktop</responsive_platforms>
+  </metadata>
+  <animations>
+    <animation_binding>
+      <binding_index>1</binding_index>
+      <animation_name>bookmarkToggleFill</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>2</binding_index>
+      <animation_name>cardHoverElevate</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>3</binding_index>
+      <animation_name>linkArrowSlide</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+  </animations>
+  <elements>
+    <element>
+      <identifier>research_article_1_habit_formation</identifier>
+      <element_type>card_article_research</element_type>
+      <category>study_item</category>
+      <parent_scope>research_articles_list</parent_scope>
+      <accessibility_label>Study: What happens when people stop tracking habits by Clark et al.</accessibility_label>
+      <text_content>What happens when people stop tracking habits - Guilt-free re-engagement prevents abandonment. Rigid streaks increase relapse rates when a day is missed, while compassionate tracking preserves longitudinal resilience.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>bottom:20dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 10px 30px -6px rgba(0,104,122,0.06)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>18sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>bookmark</icon_name>
+      <icon_color>#757684</icon_color>
+      <interactive_action>toggleBookmark(clark_2022)</interactive_action>
+      <responsive_mobile>p-5 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-6 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>research_article_2_digital_wellbeing</identifier>
+      <element_type>card_article_research</element_type>
+      <category>study_item</category>
+      <parent_scope>research_articles_list</parent_scope>
+      <accessibility_label>Study: What makes habit apps keep people engaged over time by Sami &amp; Matcham</accessibility_label>
+      <text_content>What makes habit apps keep people engaged over time - Autonomy and friction-free micro-logging outperform gamified streaks and notifications in sustaining adult wellbeing practices over multi-year horizons.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>bottom:20dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 10px 30px -6px rgba(0,104,122,0.06)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>18sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>bookmark</icon_name>
+      <icon_color>#757684</icon_color>
+      <interactive_action>toggleBookmark(sami_2026)</interactive_action>
+      <responsive_mobile>p-5 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-6 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>research_article_3_action_science</identifier>
+      <element_type>card_article_research</element_type>
+      <category>study_item</category>
+      <parent_scope>research_articles_list</parent_scope>
+      <accessibility_label>Study: Why small specific activity suggestions work better by Kahn &amp; Alvarez</accessibility_label>
+      <text_content>Why small specific activity suggestions work better than vague advice - Concrete micro-actions reduce cognitive load and activate autonomic down-regulation faster than open-ended goals.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>bottom:20dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 10px 30px -6px rgba(0,104,122,0.06)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>18sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>bookmark</icon_name>
+      <icon_color>#757684</icon_color>
+      <interactive_action>toggleBookmark(kahn_2024)</interactive_action>
+      <responsive_mobile>p-5 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-6 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>research_aside_integrative_methodology</identifier>
+      <element_type>card_methodology</element_type>
+      <category>institutional_overview</category>
+      <parent_scope>main_content</parent_scope>
+      <accessibility_label>Integrative Methodology note</accessibility_label>
+      <text_content>Intra translates empirical findings from behavioral medicine into passive, friction-free interfaces to support everyday stability.</text_content>
+      <semantic_role>complementary</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>vertical:16dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.6)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>16dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.7)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,104,122,0.04)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>400</font_weight>
+      <text_color>#444652</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>info</icon_name>
+      <icon_color>#00687a</icon_color>
+      <responsive_mobile>p-5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-6 rounded-2xl</responsive_tablet>
+    </element>
+  </elements>
+</screen_manifest>

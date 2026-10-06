@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.bottomnavigation.BottomNavigationView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottomNavIntra"
+    android:layout_width="match_parent"
+    android:layout_height="72dp"
+    android:layout_gravity="bottom"
+    android:background="@color/intra_bottom_nav_bg"
+    android:elevation="12dp"
+    app:elevation="12dp"
+    app:itemIconSize="22dp"
+    app:itemPaddingTop="8dp"
+    app:itemPaddingBottom="8dp"
+    app:labelVisibilityMode="labeled"
+    app:menu="@menu/menu_bottom_nav_intra"
+    app:itemIconTint="@color/selector_intra_nav"
+    app:itemTextColor="@color/selector_intra_nav"
+    app:itemActiveIndicatorStyle="@style/IntraNavActivePill"
+    app:itemRippleColor="@color/intra_cyan_accent"
+    app:layout_behavior="@string/hide_bottom_view_on_scroll_behavior" />

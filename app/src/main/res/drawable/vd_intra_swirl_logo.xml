@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Target 1: Ambient Glow -->
+    <group
+        android:name="groupAmbientGlow"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:fillColor="#38EF7D"
+            android:fillAlpha="0.4"
+            android:pathData="M100,100m-88,0a88,88 0,1 1,176 0a88,88 0,1 1,-176 0" />
+    </group>
+
+    <!-- Target 2: Outer Ribbon Loop (Clockwise) -->
+    <group
+        android:name="groupOuterSwirl"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:strokeColor="#0D62D0"
+            android:strokeWidth="8.5"
+            android:strokeLineCap="round"
+            android:pathData="M 100,24 C 145,24 178,58 178,100 C 178,140 148,174 108,176 C 68,178 30,145 26,105 C 22,62 58,27 96,24.5" />
+        <path
+            android:fillColor="#48CAE4"
+            android:pathData="M100,24m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    </group>
+
+    <!-- Target 3: Middle Ribbon Loop (Counter-Clockwise) -->
+    <group
+        android:name="groupMidSwirl"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:strokeColor="#00B4D8"
+            android:strokeWidth="7"
+            android:strokeLineCap="round"
+            android:pathData="M 100,42 C 132,42 158,68 158,100 C 158,130 134,156 102,158 C 70,160 44,136 44,104 C 44,74 68,46 98,42.5" />
+        <path
+            android:fillColor="#52B788"
+            android:pathData="M100,42m-4.2,0a4.2,4.2 0,1 1,8.4 0a4.2,4.2 0,1 1,-8.4 0" />
+    </group>
+
+    <!-- Target 4: Inner Swirl Loop (Clockwise) -->
+    <group
+        android:name="groupInnerSwirl"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:strokeColor="#2D5243"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:pathData="M 100,62 C 122,62 138,78 138,100 C 138,120 122,138 100,138 C 80,138 64,122 64,100 C 64,80 80,64 99,62.5" />
+        <path
+            android:fillColor="#90E0EF"
+            android:pathData="M100,62m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+    </group>
+
+    <!-- Target 5: Center Luminous Orb Radiance -->
+    <group
+        android:name="groupCenterOrb"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:fillColor="#00C6FF"
+            android:pathData="M100,100m-19,0a19,19 0,1 1,38 0a19,19 0,1 1,-38 0" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M95,94m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    </group>
+</vector>

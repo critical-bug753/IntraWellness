@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="intra_bottom_nav_bg">#FFFFFF</color>
+    <color name="intra_nav_inactive">#8A9AA8</color>
+</resources>

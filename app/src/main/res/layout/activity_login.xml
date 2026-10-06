@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/clAuthRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/intra_surface_light"
+    android:fitsSystemWindows="true">
+
+    <!-- Top Animated Swirl Brand Icon -->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/ivAnimatedLogo"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        app:srcCompat="@drawable/avd_intra_swirl_logo"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/ivCursiveBrandTitle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintVertical_bias="0.26" />
+
+    <!-- Cursive PNG Brand Logo ("Intra") -->
+    <ImageView
+        android:id="@+id/ivCursiveBrandTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="56dp"
+        android:layout_marginTop="16dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        android:src="@drawable/img_intra_cursive_logo"
+        android:contentDescription="@string/app_brand_name"
+        app:layout_constraintTop_toBottomOf="@id/ivAnimatedLogo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/tvBrandSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:letterSpacing="0.16"
+        android:text="YOUR INNER JOURNEY"
+        android:textColor="@color/intra_text_body"
+        android:textSize="12sp"
+        app:layout_constraintTop_toBottomOf="@id/ivCursiveBrandTitle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/tvWelcomeDesc"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:layout_marginHorizontal="32dp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:text="A gentle sanctuary for your mind, body and breath. Sign in with Google, Email, or Phone to begin."
+        android:textColor="@color/intra_text_body"
+        android:textSize="14sp"
+        app:layout_constraintTop_toBottomOf="@id/tvBrandSubtitle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Single Clerk Login / Sign Up Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnOpenClerkLogin"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/bg_btn_primary_gradient"
+        app:backgroundTint="@null"
+        android:elevation="6dp"
+        android:text="Sign In / Create Account"
+        android:textColor="@color/intra_text_white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:cornerRadius="28dp"
+        app:layout_constraintTop_toBottomOf="@id/tvWelcomeDesc"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Offline Demo Mode -->
+    <TextView
+        android:id="@+id/btnDemoMode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:padding="8dp"
+        android:text="Explore in Sanctuary Demo Mode"
+        android:textColor="@color/intra_primary"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toBottomOf="@id/btnOpenClerkLogin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Trust Privacy Footer -->
+    <LinearLayout
+        android:id="@+id/layoutFooter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🔒 SAFE &amp; ENCRYPTED"
+            android:textColor="@color/intra_primary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:text="Powered by Clerk Auth &amp; Supabase Database.\nIntra offers general wellbeing suggestions, not medical advice."
+            android:textColor="@color/intra_text_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen_manifest>
+  <metadata>
+    <screen_identifier>intra_activity_box_breathing</screen_identifier>
+    <screen_title>Activity Detail (Box Breathing)</screen_title>
+    <screen_category>Habits &amp; Practice</screen_category>
+    <screen_description>Equal-ratio somatic breath sanctuary featuring multi-ring animated breathing halo, synchronized 4-phase timer, pattern guide, and duration selector.</screen_description>
+    <file_name>06_intra_activity_box_breathing.xml</file_name>
+    <structure_pattern>flat_element_property_tags</structure_pattern>
+    <total_elements>9</total_elements>
+    <responsive_platforms>mobile, tablet, desktop</responsive_platforms>
+  </metadata>
+  <animations>
+    <animation_binding>
+      <binding_index>1</binding_index>
+      <animation_name>pulseRingHalo</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>2</binding_index>
+      <animation_name>ambientGazeAtmosphere</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>3</binding_index>
+      <animation_name>countdownPace</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>4</binding_index>
+      <animation_name>circularProgressRotate</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+  </animations>
+  <elements>
+    <element>
+      <identifier>breathing_halo_ambient_glow</identifier>
+      <element_type>halo_atmospheric_circle</element_type>
+      <category>animation_visual</category>
+      <parent_scope>breathing_sanctuary_viewport</parent_scope>
+      <accessibility_label>Pulsing ambient halo effect</accessibility_label>
+      <text_content>none</text_content>
+      <semantic_role>presentation</semantic_role>
+      <layout_width>272dp</layout_width>
+      <layout_height>272dp</layout_height>
+      <layout_alignment>center</layout_alignment>
+      <layout_padding>0dp</layout_padding>
+      <layout_margin>0dp</layout_margin>
+      <background_color>transparent</background_color>
+      <background_gradient>radial-gradient(circle, rgba(6,182,212,0.35) 0%, rgba(16,185,129,0.3) 50%, rgba(6,182,212,0.2) 100%)</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>none</elevation_shadow>
+      <backdrop_filter>blur(36dp)</backdrop_filter>
+      <font_family>none</font_family>
+      <font_size>none</font_size>
+      <font_weight>none</font_weight>
+      <text_color>none</text_color>
+      <text_alignment>center</text_alignment>
+      <animation_type>ambientGazeAtmosphere</animation_type>
+      <animation_duration>6000ms</animation_duration>
+      <animation_easing>ease-in-out</animation_easing>
+      <animation_keyframes>0%,100%{opacity:0.6;filter:blur(36px);} 50%{opacity:0.9;filter:blur(48px);}</animation_keyframes>
+      <responsive_mobile>w-64 h-64 sm:w-72 sm:h-72</responsive_mobile>
+      <responsive_tablet>w-80 h-80</responsive_tablet>
+    </element>
+    <element>
+      <identifier>breathing_concentric_ring_outer</identifier>
+      <element_type>halo_ring</element_type>
+      <category>animation_visual</category>
+      <parent_scope>breathing_sanctuary_viewport</parent_scope>
+      <accessibility_label>Outer frosted glass cadence ring</accessibility_label>
+      <text_content>none</text_content>
+      <semantic_role>presentation</semantic_role>
+      <layout_width>280dp</layout_width>
+      <layout_height>280dp</layout_height>
+      <layout_alignment>center</layout_alignment>
+      <layout_padding>0dp</layout_padding>
+      <layout_margin>0dp</layout_margin>
+      <background_color>rgba(255,255,255,0.04)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255,255,255,0.5)</border_color>
+      <elevation_shadow>inset 0 0 24px rgba(255,255,255,0.4)</elevation_shadow>
+      <backdrop_filter>blur(2dp)</backdrop_filter>
+      <font_family>none</font_family>
+      <font_size>none</font_size>
+      <font_weight>none</font_weight>
+      <text_color>none</text_color>
+      <text_alignment>center</text_alignment>
+      <animation_type>pulseRingHalo</animation_type>
+      <animation_duration>5000ms</animation_duration>
+      <animation_easing>ease-in-out</animation_easing>
+      <animation_keyframes>0%,100%{transform:scale(0.96);opacity:0.55;} 50%{transform:scale(1.04);opacity:0.85;}</animation_keyframes>
+      <responsive_mobile>w-68 h-68 sm:w-72 sm:h-72</responsive_mobile>
+      <responsive_tablet>w-84 h-84</responsive_tablet>
+    </element>
+    <element>
+      <identifier>breathing_center_card_focus</identifier>
+      <element_type>timer_pod_card</element_type>
+      <category>interactive_timer</category>
+      <parent_scope>breathing_sanctuary_viewport</parent_scope>
+      <accessibility_label>Central cadence pod showing phase and count</accessibility_label>
+      <text_content>Breathe in • 4 • Gentle cadence</text_content>
+      <semantic_role>timer</semantic_role>
+      <layout_width>192dp</layout_width>
+      <layout_height>192dp</layout_height>
+      <layout_alignment>center</layout_alignment>
+      <layout_padding>16dp</layout_padding>
+      <layout_margin>0dp</layout_margin>
+      <background_color>#065A60</background_color>
+      <background_gradient>linear-gradient(to bottom right, #065A60, #0B4A54, #0A3340)</background_gradient>
+      <corner_radius>40dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255,255,255,0.2)</border_color>
+      <elevation_shadow>0 20px 50px -12px rgba(6,182,212,0.35)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>56sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#ffffff</text_color>
+      <text_alignment>center</text_alignment>
+      <animation_type>countdownPace</animation_type>
+      <animation_duration>4000ms</animation_duration>
+      <animation_easing>ease-in-out</animation_easing>
+      <responsive_mobile>w-44 h-44 sm:w-48 sm:h-48 rounded-[2.5rem]</responsive_mobile>
+      <responsive_tablet>w-56 h-56 rounded-[3rem]</responsive_tablet>
+    </element>
+    <element>
+      <identifier>breathing_card_why_it_helps</identifier>
+      <element_type>card_info</element_type>
+      <category>guidance_note</category>
+      <parent_scope>detail_scroll_view</parent_scope>
+      <accessibility_label>Why it helps scientific explanation</accessibility_label>
+      <text_content>Balancing the duration of your inhale, hold, and exhale signals safety to your nervous system. It helps reduce acute tension and brings your heart rate into a steady rhythm.</text_content>
+      <semantic_role>complementary</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>vertical:12dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>20dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.8)</border_color>
+      <elevation_shadow>0 8px 24px -4px rgba(0,0,0,0.03)</elevation_shadow>
+      <backdrop_filter>blur(20dp)</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>13.5sp</font_size>
+      <font_weight>400</font_weight>
+      <text_color>#444652</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>spa</icon_name>
+      <icon_color>#047857</icon_color>
+      <responsive_mobile>p-5 rounded-2xl</responsive_mobile>
+      <responsive_tablet>p-6 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>breathing_pattern_step_1</identifier>
+      <element_type>list_item_step</element_type>
+      <category>rhythm_flow</category>
+      <parent_scope>pattern_flow_container</parent_scope>
+      <accessibility_label>Step 1: Breathe in for 4</accessibility_label>
+      <text_content>Step 1: Breathe in for 4 - Expand gently through your lower abdomen</text_content>
+      <semantic_role>listitem</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>vertical:8dp</layout_padding>
+      <layout_margin>0dp</layout_margin>
+      <background_color>transparent</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>0dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>none</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <responsive_mobile>py-2</responsive_mobile>
+      <responsive_tablet>py-3</responsive_tablet>
+    </element>
+    <element>
+      <identifier>breathing_pattern_step_2</identifier>
+      <element_type>list_item_step</element_type>
+      <category>rhythm_flow</category>
+      <parent_scope>pattern_flow_container</parent_scope>
+      <accessibility_label>Step 2: Hold for 4</accessibility_label>
+      <text_content>Step 2: Hold for 4 - Rest calmly without straining your chest</text_content>
+      <semantic_role>listitem</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>vertical:8dp</layout_padding>
+      <layout_margin>0dp</layout_margin>
+      <background_color>transparent</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>0dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>none</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <responsive_mobile>py-2</responsive_mobile>
+      <responsive_tablet>py-3</responsive_tablet>
+    </element>
+    <element>
+      <identifier>breathing_pattern_step_3</identifier>
+      <element_type>list_item_step</element_type>
+      <category>rhythm_flow</category>
+      <parent_scope>pattern_flow_container</parent_scope>
+      <accessibility_label>Step 3: Breathe out for 4, hold for 4</accessibility_label>
+      <text_content>Step 3: Breathe out for 4, hold for 4 - Release smoothly, pausing empty in stillness</text_content>
+      <semantic_role>listitem</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>vertical:8dp</layout_padding>
+      <layout_margin>0dp</layout_margin>
+      <background_color>transparent</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>0dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>none</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <responsive_mobile>py-2</responsive_mobile>
+      <responsive_tablet>py-3</responsive_tablet>
+    </element>
+    <element>
+      <identifier>breathing_duration_btn_2min</identifier>
+      <element_type>chip_duration_selected</element_type>
+      <category>timer_config</category>
+      <parent_scope>practice_length_group</parent_scope>
+      <accessibility_label>2 minutes duration (selected)</accessibility_label>
+      <text_content>2 min</text_content>
+      <semantic_role>radio</semantic_role>
+      <layout_width>0dp</layout_width>
+      <layout_height>44dp</layout_height>
+      <layout_alignment>fill_weight_1</layout_alignment>
+      <layout_padding>horizontal:12dp</layout_padding>
+      <layout_margin>horizontal:4dp</layout_margin>
+      <background_color>#06B6D4</background_color>
+      <background_gradient>linear-gradient(to right, #06B6D4, #10B981)</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>0 4px 16px rgba(6,182,212,0.35)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>12sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#ffffff</text_color>
+      <text_alignment>center</text_alignment>
+      <interactive_action>setPracticeDuration(120)</interactive_action>
+      <responsive_mobile>py-3 rounded-full</responsive_mobile>
+      <responsive_tablet>py-3.5 rounded-full</responsive_tablet>
+    </element>
+    <element>
+      <identifier>breathing_cta_toggle_session</identifier>
+      <element_type>button_primary</element_type>
+      <category>action_control</category>
+      <parent_scope>footer_actions</parent_scope>
+      <accessibility_label>Start or Pause Box Breathing session</accessibility_label>
+      <text_content>Start</text_content>
+      <semantic_role>button</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>56dp</layout_height>
+      <layout_alignment>center_horizontal</layout_alignment>
+      <layout_padding>horizontal:24dp</layout_padding>
+      <layout_margin>top:16dp,bottom:12dp</layout_margin>
+      <background_color>#1E40AF</background_color>
+      <background_gradient>linear-gradient(to right, #1E40AF, #06B6D4)</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>0 10px 24px rgba(6,182,212,0.4)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>16sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#ffffff</text_color>
+      <text_alignment>center</text_alignment>
+      <icon_name>play_arrow</icon_name>
+      <icon_color>#ffffff</icon_color>
+      <interactive_action>toggleBreathingSession</interactive_action>
+      <responsive_mobile>w-full h-14 rounded-full</responsive_mobile>
+      <responsive_tablet>w-full h-14 rounded-full</responsive_tablet>
+    </element>
+  </elements>
+</screen_manifest>

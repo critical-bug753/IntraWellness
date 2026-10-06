@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen_manifest>
+  <metadata>
+    <screen_identifier>intra_onboarding_motivation</screen_identifier>
+    <screen_title>What Brings You to Intra?</screen_title>
+    <screen_category>Onboarding</screen_category>
+    <screen_description>Motivation selection view with 4 frosted radio cards, active gradient rim glow for selected option, and clean typography.</screen_description>
+    <file_name>03_intra_onboarding_motivation.xml</file_name>
+    <structure_pattern>flat_element_property_tags</structure_pattern>
+    <total_elements>6</total_elements>
+    <responsive_platforms>mobile, tablet, desktop</responsive_platforms>
+  </metadata>
+  <animations>
+    <animation_binding>
+      <binding_index>1</binding_index>
+      <animation_name>borderGlowFadeIn</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>2</binding_index>
+      <animation_name>radioCheckTransform</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>3</binding_index>
+      <animation_name>cardHoverElevation</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+  </animations>
+  <elements>
+    <element>
+      <identifier>motivation_header_title</identifier>
+      <element_type>text_headline</element_type>
+      <category>typography</category>
+      <parent_scope>header_section</parent_scope>
+      <accessibility_label>What brings you to Intra?</accessibility_label>
+      <text_content>What brings you to Intra?</text_content>
+      <semantic_role>heading_level_1</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>0dp</layout_padding>
+      <layout_margin>top:16dp,bottom:6dp</layout_margin>
+      <background_color>transparent</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>0dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>none</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>28sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <responsive_mobile>text-2xl sm:text-3xl font-semibold</responsive_mobile>
+      <responsive_tablet>text-3xl font-semibold</responsive_tablet>
+    </element>
+    <element>
+      <identifier>motivation_card_stress</identifier>
+      <element_type>radio_card</element_type>
+      <category>selection_item</category>
+      <parent_scope>radio_group_motivations</parent_scope>
+      <accessibility_label>Reduce stress and anxiety option</accessibility_label>
+      <text_content>Reduce stress &amp; anxiety</text_content>
+      <semantic_role>radio</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>bottom:14dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.8)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,0,0,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>18sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>air</icon_name>
+      <icon_color>#00687a</icon_color>
+      <interactive_action>selectMotivation(stress)</interactive_action>
+      <responsive_mobile>p-5 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-6 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>motivation_card_habits_selected</identifier>
+      <element_type>radio_card_selected</element_type>
+      <category>selection_item</category>
+      <parent_scope>radio_group_motivations</parent_scope>
+      <accessibility_label>Build better daily habits option (Selected)</accessibility_label>
+      <text_content>Build better daily habits</text_content>
+      <semantic_role>radio</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>bottom:14dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.75)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>2dp</border_width>
+      <border_color>#06B6D4</border_color>
+      <elevation_shadow>0 8px 24px rgba(6,182,212,0.2)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>18sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>potted_plant</icon_name>
+      <icon_color>#047857</icon_color>
+      <interactive_action>selectMotivation(habits)</interactive_action>
+      <animation_type>borderGlowFadeIn</animation_type>
+      <animation_duration>300ms</animation_duration>
+      <animation_easing>ease-out</animation_easing>
+      <responsive_mobile>p-5 rounded-3xl border-2</responsive_mobile>
+      <responsive_tablet>p-6 rounded-3xl border-2</responsive_tablet>
+    </element>
+    <element>
+      <identifier>motivation_card_mood</identifier>
+      <element_type>radio_card</element_type>
+      <category>selection_item</category>
+      <parent_scope>radio_group_motivations</parent_scope>
+      <accessibility_label>Improve my mood option</accessibility_label>
+      <text_content>Improve my mood</text_content>
+      <semantic_role>radio</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>bottom:14dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.8)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,0,0,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>18sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>wb_sunny</icon_name>
+      <icon_color>#d97706</icon_color>
+      <interactive_action>selectMotivation(mood)</interactive_action>
+      <responsive_mobile>p-5 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-6 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>motivation_card_exploring</identifier>
+      <element_type>radio_card</element_type>
+      <category>selection_item</category>
+      <parent_scope>radio_group_motivations</parent_scope>
+      <accessibility_label>Just exploring option</accessibility_label>
+      <text_content>Just exploring</text_content>
+      <semantic_role>radio</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>bottom:14dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.8)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,0,0,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>18sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#181c1c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>explore</icon_name>
+      <icon_color>#475569</icon_color>
+      <interactive_action>selectMotivation(exploring)</interactive_action>
+      <responsive_mobile>p-5 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-6 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>motivation_cta_next_button</identifier>
+      <element_type>button_primary</element_type>
+      <category>action_control</category>
+      <parent_scope>footer_actions</parent_scope>
+      <accessibility_label>Continue to priorities setup</accessibility_label>
+      <text_content>Next</text_content>
+      <semantic_role>button</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>56dp</layout_height>
+      <layout_alignment>center_horizontal</layout_alignment>
+      <layout_padding>horizontal:24dp</layout_padding>
+      <layout_margin>top:24dp,bottom:12dp</layout_margin>
+      <background_color>#1E40AF</background_color>
+      <background_gradient>linear-gradient(to right, #1E40AF, #06B6D4)</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>0 8px 20px rgba(6,182,212,0.25)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#ffffff</text_color>
+      <text_alignment>center</text_alignment>
+      <interactive_action>proceedToPriorities</interactive_action>
+      <responsive_mobile>w-full h-14 rounded-full</responsive_mobile>
+      <responsive_tablet>w-full h-14 rounded-full</responsive_tablet>
+    </element>
+  </elements>
+</screen_manifest>

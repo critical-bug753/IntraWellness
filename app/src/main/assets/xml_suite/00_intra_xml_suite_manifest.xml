@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite_manifest>
+  <system_name>Intra Ethereal Zen XML Suite</system_name>
+  <description>Complete flat XML conversion for Intra wellbeing application with individual property tags and animations</description>
+  <export_timestamp>2026-09-21T12:15:37.853Z</export_timestamp>
+  <total_files>14</total_files>
+  <files>
+    <file>
+      <index>1</index>
+      <file_name>01_intra_welcome_auth.xml</file_name>
+      <title>Welcome & Authentication</title>
+      <category>Onboarding</category>
+      <description>Initial entry portal featuring ethereal emblem, phone/email segmented switch, sunken neomorphic input, and continue action.</description>
+    </file>
+    <file>
+      <index>2</index>
+      <file_name>02_intra_onboarding_step2_age_gender.xml</file_name>
+      <title>A Little About You (Age & Gender)</title>
+      <category>Onboarding</category>
+      <description>Onboarding step 2 with 4-segment progress bar, interactive tactile age reel stepper, gender identity selector chips, and privacy notice.</description>
+    </file>
+    <file>
+      <index>3</index>
+      <file_name>03_intra_onboarding_motivation.xml</file_name>
+      <title>What Brings You to Intra?</title>
+      <category>Onboarding</category>
+      <description>Motivation selection view with 4 frosted radio cards, active gradient rim glow for selected option, and clean typography.</description>
+    </file>
+    <file>
+      <index>4</index>
+      <file_name>04_intra_onboarding_step4_priorities.xml</file_name>
+      <title>What Matters Most Right Now? (Priorities Cloud)</title>
+      <category>Onboarding</category>
+      <description>Step 4 of 4 multi-select cloud chips with real-time selection counter, clear all control, tailored reassurance card, and get started CTA.</description>
+    </file>
+    <file>
+      <index>5</index>
+      <file_name>05_intra_home_dashboard.xml</file_name>
+      <title>Home Dashboard (Today's Rhythm)</title>
+      <category>Core Experience</category>
+      <description>Primary dashboard featuring gentle rhythm greeting, quick check-in prompt, horizontal rating cards carousel, and daily 10-minute focus step.</description>
+    </file>
+    <file>
+      <index>6</index>
+      <file_name>06_intra_activity_box_breathing.xml</file_name>
+      <title>Activity Detail (Box Breathing)</title>
+      <category>Habits & Practice</category>
+      <description>Equal-ratio somatic breath sanctuary featuring multi-ring animated breathing halo, synchronized 4-phase timer, pattern guide, and duration selector.</description>
+    </file>
+    <file>
+      <index>7</index>
+      <file_name>07_intra_habit_entry_modal.xml</file_name>
+      <title>Habit Entry Modal & Check-in</title>
+      <category>Habits & Practice</category>
+      <description>Full emotional check-in surface with 8 pastel mood buttons, sunken reflection input, save check-in CTA, and 7 habit log interactive tabs with sliders, counters, and crisis support.</description>
+    </file>
+    <file>
+      <index>8</index>
+      <file_name>08_intra_small_things_directory.xml</file_name>
+      <title>Small Things You Can Try (10 Micro-Practices)</title>
+      <category>Core Experience</category>
+      <description>Sanctuary list of 10 gentle micro-practices to anchor the nervous system with individual try action buttons and no pressure philosophy.</description>
+    </file>
+    <file>
+      <index>9</index>
+      <file_name>09_intra_habits_hub_today_rhythm.xml</file_name>
+      <title>Habits Hub (Today's Rhythm & Bento Grid)</title>
+      <category>Habits & Practice</category>
+      <description>Bento grid habit tracker with mood reflection anchor, 8 dual-column habit tiles, fresh rhythm assurance card, and pattern navigation.</description>
+    </file>
+    <file>
+      <index>10</index>
+      <file_name>10_intra_my_patterns_year_flow.xml</file_name>
+      <title>My Patterns (2024 Year Flow & Review)</title>
+      <category>Insights & Research</category>
+      <description>Annual 12-month by 31-day retrospective matrix grid with palette mode toggle (Pastels / Monochromatic Teal), tap tooltips, and monthly reviews.</description>
+    </file>
+    <file>
+      <index>11</index>
+      <file_name>11_intra_research_science.xml</file_name>
+      <title>The Science Behind Intra (Peer-Reviewed Research)</title>
+      <category>Insights & Research</category>
+      <description>Foundations of Intra based on published research in behavioral medicine, habit formation, digital wellbeing, and circadian science.</description>
+    </file>
+    <file>
+      <index>12</index>
+      <file_name>12_intra_animated_logo_vector.xml</file_name>
+      <title>Intra Animated Logo & Vector XML</title>
+      <category>Assets & Tokens</category>
+      <description>Pure vector XML definition of the trademark Intra ethereal logo with multi-layer kinetic ribbons, gradients, and radiating white focus orb.</description>
+    </file>
+    <file>
+      <index>13</index>
+      <file_name>13_intra_design_tokens.xml</file_name>
+      <title>Intra Design Tokens (Colors, Typography, Radii)</title>
+      <category>Assets & Tokens</category>
+      <description>Complete flat XML design token taxonomy of the Intra Ethereal Zen design system including Material 3 color roles, Sora & Plus Jakarta Sans typographic scales, and container metrics.</description>
+    </file>
+    <file>
+      <index>14</index>
+      <file_name>14_intra_animations_manifest.xml</file_name>
+      <title>Animations Manifest (Kinetic & Transitions)</title>
+      <category>Assets & Tokens</category>
+      <description>Full flat XML definitions of all keyframe animations, easings, spring transforms, and cadence loops used across Intra mobile and tablet layouts.</description>
+    </file>
+  </files>
+</suite_manifest>

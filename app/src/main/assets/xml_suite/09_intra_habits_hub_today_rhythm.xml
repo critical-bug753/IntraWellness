@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen_manifest>
+  <metadata>
+    <screen_identifier>intra_habits_hub_today_rhythm</screen_identifier>
+    <screen_title>Habits Hub (Today&apos;s Rhythm &amp; Bento Grid)</screen_title>
+    <screen_category>Habits &amp; Practice</screen_category>
+    <screen_description>Bento grid habit tracker with mood reflection anchor, 8 dual-column habit tiles, fresh rhythm assurance card, and pattern navigation.</screen_description>
+    <file_name>09_intra_habits_hub_today_rhythm.xml</file_name>
+    <structure_pattern>flat_element_property_tags</structure_pattern>
+    <total_elements>5</total_elements>
+    <responsive_platforms>mobile, tablet, desktop</responsive_platforms>
+  </metadata>
+  <animations>
+    <animation_binding>
+      <binding_index>1</binding_index>
+      <animation_name>tilePressSpring</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>2</binding_index>
+      <animation_name>moodTileUnderglow</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>3</binding_index>
+      <animation_name>checkIconPop</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+  </animations>
+  <elements>
+    <element>
+      <identifier>habits_mood_reflection_tile</identifier>
+      <element_type>card_bento_anchor</element_type>
+      <category>mood_anchor</category>
+      <parent_scope>habits_grid</parent_scope>
+      <accessibility_label>Mood reflection anchor tile: Calm &amp; Steady</accessibility_label>
+      <text_content>How are you feeling? Honoring your emotional tone without judgment. Calm &amp; Steady</text_content>
+      <semantic_role>region</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>174dp</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>20dp</layout_padding>
+      <layout_margin>bottom:14dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.75)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>26dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.9)</border_color>
+      <elevation_shadow>0 12px 36px -6px rgba(6,182,212,0.12)</elevation_shadow>
+      <backdrop_filter>blur(20dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>21sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#00175c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>sentiment_calm</icon_name>
+      <icon_color>#00687a</icon_color>
+      <interactive_action>openMoodRevision</interactive_action>
+      <responsive_mobile>p-5 rounded-[26px]</responsive_mobile>
+      <responsive_tablet>p-6 rounded-[28px]</responsive_tablet>
+    </element>
+    <element>
+      <identifier>habits_tile_anxiety_logged</identifier>
+      <element_type>bento_tile_logged</element_type>
+      <category>habit_item</category>
+      <parent_scope>habits_grid</parent_scope>
+      <accessibility_label>Anxiety habit logged: Soft breath taken</accessibility_label>
+      <text_content>Anxiety: Soft breath taken</text_content>
+      <semantic_role>button</semantic_role>
+      <layout_width>0dp</layout_width>
+      <layout_height>126dp</layout_height>
+      <layout_alignment>fill_weight_1</layout_alignment>
+      <layout_padding>16dp</layout_padding>
+      <layout_margin>4dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>22dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 6px 20px rgba(6,182,212,0.06)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#00175c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>air</icon_name>
+      <icon_color>#10B981</icon_color>
+      <interactive_action>editHabit(anxiety)</interactive_action>
+      <responsive_mobile>p-4 rounded-[22px]</responsive_mobile>
+      <responsive_tablet>p-5 rounded-[24px]</responsive_tablet>
+    </element>
+    <element>
+      <identifier>habits_tile_stress_unlogged</identifier>
+      <element_type>bento_tile_pending</element_type>
+      <category>habit_item</category>
+      <parent_scope>habits_grid</parent_scope>
+      <accessibility_label>Stress habit pending: Open inquiry</accessibility_label>
+      <text_content>Stress: Open inquiry</text_content>
+      <semantic_role>button</semantic_role>
+      <layout_width>0dp</layout_width>
+      <layout_height>126dp</layout_height>
+      <layout_alignment>fill_weight_1</layout_alignment>
+      <layout_padding>16dp</layout_padding>
+      <layout_margin>4dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>22dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.8)</border_color>
+      <elevation_shadow>0 6px 20px rgba(0,0,0,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>15sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#00175c</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>scale</icon_name>
+      <icon_color>#444652</icon_color>
+      <interactive_action>logHabit(stress)</interactive_action>
+      <responsive_mobile>p-4 rounded-[22px]</responsive_mobile>
+      <responsive_tablet>p-5 rounded-[24px]</responsive_tablet>
+    </element>
+    <element>
+      <identifier>habits_card_fresh_rhythm</identifier>
+      <element_type>card_sanctuary_assurance</element_type>
+      <category>reassurance_note</category>
+      <parent_scope>habits_scroll_view</parent_scope>
+      <accessibility_label>Every day is a fresh rhythm reassurance card</accessibility_label>
+      <text_content>Every day is a fresh rhythm: No lost streaks or missed days. Simply resume wherever you are.</text_content>
+      <semantic_role>complementary</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>16dp</layout_padding>
+      <layout_margin>vertical:16dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.7)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 8px 24px -4px rgba(0,40,142,0.04)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#00175c</text_color>
+      <text_alignment>left</text_alignment>
+      <responsive_mobile>p-4 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-5 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>habits_btn_view_patterns</identifier>
+      <element_type>button_ghost_glass</element_type>
+      <category>navigation_link</category>
+      <parent_scope>footer_actions</parent_scope>
+      <accessibility_label>View my patterns retrospective</accessibility_label>
+      <text_content>View my patterns</text_content>
+      <semantic_role>link</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>52dp</layout_height>
+      <layout_alignment>center_horizontal</layout_alignment>
+      <layout_padding>horizontal:24dp</layout_padding>
+      <layout_margin>bottom:12dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.6)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.9)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,104,122,0.06)</elevation_shadow>
+      <backdrop_filter>blur(12dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>14sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#00687a</text_color>
+      <text_alignment>center</text_alignment>
+      <icon_name>arrow_forward</icon_name>
+      <icon_color>#00687a</icon_color>
+      <interactive_action>navigateToPatterns</interactive_action>
+      <responsive_mobile>w-full py-3.5 rounded-full</responsive_mobile>
+      <responsive_tablet>w-full py-4 rounded-full</responsive_tablet>
+    </element>
+  </elements>
+</screen_manifest>

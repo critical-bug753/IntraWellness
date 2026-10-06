@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smooth Animated Material 3 Active Pill Indicator behind Icon -->
+    <style name="IntraNavActivePill" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/intra_cyan_light</item>
+        <item name="android:width">64dp</item>
+        <item name="android:height">32dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+    </style>
+
+    <style name="IntraBottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/intra_bottom_nav_bg</item>
+        <item name="elevation">12dp</item>
+        <item name="itemIconTint">@color/selector_intra_nav</item>
+        <item name="itemTextColor">@color/selector_intra_nav</item>
+        <item name="itemIconSize">22dp</item>
+        <item name="itemPaddingTop">8dp</item>
+        <item name="itemPaddingBottom">8dp</item>
+        <item name="itemTextAppearanceActive">@style/IntraNavText.Active</item>
+        <item name="itemTextAppearanceInactive">@style/IntraNavText.Inactive</item>
+        <item name="itemActiveIndicatorStyle">@style/IntraNavActivePill</item>
+        <item name="itemRippleColor">@color/intra_cyan_accent</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+
+    <style name="IntraNavText.Active" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/intra_primary</item>
+    </style>
+
+    <style name="IntraNavText.Inactive" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/intra_nav_inactive</item>
+    </style>
+</resources>

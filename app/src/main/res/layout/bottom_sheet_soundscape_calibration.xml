@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/intra_card_bg"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Drag Handle -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@color/intra_stroke_subtle" />
+
+    <TextView
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="serif"
+        android:text="Soundscape Calibration"
+        android:textColor="@color/intra_text_headline"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:text="Fine-tune your binaural frequencies and acoustic aura balance."
+        android:textColor="@color/intra_text_body"
+        android:textSize="13sp" />
+
+    <!-- Tuning Frequency Slider -->
+    <TextView
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="HARMONIC RESONANCE (432Hz ↔ 528Hz)"
+        android:textColor="@color/intra_text_body"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sliderHarmonics"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:value="432"
+        android:valueFrom="396"
+        android:valueTo="639" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnApplySoundscape"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/intra_primary"
+        android:text="Apply Calibration"
+        android:textColor="@color/intra_text_white"
+        app:cornerRadius="24dp" />
+</LinearLayout>

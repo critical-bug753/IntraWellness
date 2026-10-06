@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen_manifest>
+  <metadata>
+    <screen_identifier>intra_home_dashboard</screen_identifier>
+    <screen_title>Home Dashboard (Today&apos;s Rhythm)</screen_title>
+    <screen_category>Core Experience</screen_category>
+    <screen_description>Primary dashboard featuring gentle rhythm greeting, quick check-in prompt, horizontal rating cards carousel, and daily 10-minute focus step.</screen_description>
+    <file_name>05_intra_home_dashboard.xml</file_name>
+    <structure_pattern>flat_element_property_tags</structure_pattern>
+    <total_elements>7</total_elements>
+    <responsive_platforms>mobile, tablet, desktop</responsive_platforms>
+  </metadata>
+  <animations>
+    <animation_binding>
+      <binding_index>1</binding_index>
+      <animation_name>carouselSnapScroll</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>2</binding_index>
+      <animation_name>checkInPulse</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+    <animation_binding>
+      <binding_index>3</binding_index>
+      <animation_name>breathingCardGlow</animation_name>
+      <trigger_state>automatic_or_interactive</trigger_state>
+    </animation_binding>
+  </animations>
+  <elements>
+    <element>
+      <identifier>home_top_greeting_card</identifier>
+      <element_type>card_hero</element_type>
+      <category>welcome_surface</category>
+      <parent_scope>main_content</parent_scope>
+      <accessibility_label>Good evening gentle rhythm greeting</accessibility_label>
+      <text_content>Good evening • How is today going?</text_content>
+      <semantic_role>banner</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>24dp</layout_padding>
+      <layout_margin>bottom:20dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>28dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 10px 30px -5px rgba(6, 182, 212, 0.05)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>28sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#0f2137</text_color>
+      <text_alignment>left</text_alignment>
+      <responsive_mobile>p-6 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-8 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>home_btn_log_checkin</identifier>
+      <element_type>button_primary</element_type>
+      <category>action_control</category>
+      <parent_scope>home_top_greeting_card</parent_scope>
+      <accessibility_label>Log today&apos;s check-in</accessibility_label>
+      <text_content>Log today&apos;s check-in</text_content>
+      <semantic_role>button</semantic_role>
+      <layout_width>wrap_content</layout_width>
+      <layout_height>48dp</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>horizontal:20dp</layout_padding>
+      <layout_margin>top:16dp</layout_margin>
+      <background_color>#1E40AF</background_color>
+      <background_gradient>linear-gradient(135deg, #1E40AF 0%, #06B6D4 100%)</background_gradient>
+      <corner_radius>9999dp</corner_radius>
+      <border_width>0dp</border_width>
+      <border_color>transparent</border_color>
+      <elevation_shadow>0 8px 20px rgba(6, 182, 212, 0.35)</elevation_shadow>
+      <backdrop_filter>none</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>13sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#ffffff</text_color>
+      <text_alignment>center</text_alignment>
+      <icon_name>edit_note</icon_name>
+      <icon_color>#ffffff</icon_color>
+      <interactive_action>openHabitEntryModal</interactive_action>
+      <responsive_mobile>py-3 px-5 rounded-full</responsive_mobile>
+      <responsive_tablet>py-3.5 px-6 rounded-full</responsive_tablet>
+    </element>
+    <element>
+      <identifier>home_rating_card_1_walk_outside</identifier>
+      <element_type>card_activity</element_type>
+      <category>rating_carousel</category>
+      <parent_scope>todays_rating_carousel</parent_scope>
+      <accessibility_label>Walk outside practice card</accessibility_label>
+      <text_content>Walk outside: Fresh air and gentle movement can lift your energy.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>205dp</layout_width>
+      <layout_height>220dp</layout_height>
+      <layout_alignment>snap_start</layout_alignment>
+      <layout_padding>16dp</layout_padding>
+      <layout_margin>right:12dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,0,0,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>17sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#0f2137</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>eco</icon_name>
+      <icon_color>#059669</icon_color>
+      <interactive_action>startPractice(walk_outside)</interactive_action>
+      <responsive_mobile>w-[205px] flex-none</responsive_mobile>
+      <responsive_tablet>w-[240px] flex-none</responsive_tablet>
+    </element>
+    <element>
+      <identifier>home_rating_card_2_breathing_reset</identifier>
+      <element_type>card_activity</element_type>
+      <category>rating_carousel</category>
+      <parent_scope>todays_rating_carousel</parent_scope>
+      <accessibility_label>2-min breathing reset card</accessibility_label>
+      <text_content>2-min breathing reset: A quick pause to reset between tasks.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>205dp</layout_width>
+      <layout_height>220dp</layout_height>
+      <layout_alignment>snap_start</layout_alignment>
+      <layout_padding>16dp</layout_padding>
+      <layout_margin>right:12dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,0,0,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>17sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#0f2137</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>air</icon_name>
+      <icon_color>#0891b2</icon_color>
+      <interactive_action>openBoxBreathingDetail</interactive_action>
+      <responsive_mobile>w-[205px] flex-none</responsive_mobile>
+      <responsive_tablet>w-[240px] flex-none</responsive_tablet>
+    </element>
+    <element>
+      <identifier>home_rating_card_3_talk_with_friend</identifier>
+      <element_type>card_activity</element_type>
+      <category>rating_carousel</category>
+      <parent_scope>todays_rating_carousel</parent_scope>
+      <accessibility_label>Talk with a friend card</accessibility_label>
+      <text_content>Talk with a friend: Connection with someone you trust can ease a heavy day.</text_content>
+      <semantic_role>article</semantic_role>
+      <layout_width>205dp</layout_width>
+      <layout_height>220dp</layout_height>
+      <layout_alignment>snap_start</layout_alignment>
+      <layout_padding>16dp</layout_padding>
+      <layout_margin>right:12dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>24dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 4px 16px rgba(0,0,0,0.03)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Sora</font_family>
+      <font_size>17sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#0f2137</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>favorite</icon_name>
+      <icon_color>#db2777</icon_color>
+      <interactive_action>startPractice(talk_friend)</interactive_action>
+      <responsive_mobile>w-[205px] flex-none</responsive_mobile>
+      <responsive_tablet>w-[240px] flex-none</responsive_tablet>
+    </element>
+    <element>
+      <identifier>home_card_focus_step_today</identifier>
+      <element_type>card_featured</element_type>
+      <category>daily_focus</category>
+      <parent_scope>main_content</parent_scope>
+      <accessibility_label>Your small step for today focus card</accessibility_label>
+      <text_content>Walk for 10 minutes at an easy pace, ideally before sunset.</text_content>
+      <semantic_role>region</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>wrap_content</layout_height>
+      <layout_alignment>start</layout_alignment>
+      <layout_padding>24dp</layout_padding>
+      <layout_margin>vertical:16dp</layout_margin>
+      <background_color>rgba(255, 255, 255, 0.65)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>28dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.85)</border_color>
+      <elevation_shadow>0 10px 30px -5px rgba(6, 182, 212, 0.05)</elevation_shadow>
+      <backdrop_filter>blur(16dp)</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>16sp</font_size>
+      <font_weight>500</font_weight>
+      <text_color>#1e293b</text_color>
+      <text_alignment>left</text_alignment>
+      <icon_name>psychiatry</icon_name>
+      <icon_color>#0891b2</icon_color>
+      <responsive_mobile>p-6 rounded-3xl</responsive_mobile>
+      <responsive_tablet>p-7 rounded-3xl</responsive_tablet>
+    </element>
+    <element>
+      <identifier>home_bottom_navigation_bar</identifier>
+      <element_type>navigation_bar_dock</element_type>
+      <category>app_navigation</category>
+      <parent_scope>viewport_bottom</parent_scope>
+      <accessibility_label>Bottom destination tabs</accessibility_label>
+      <text_content>Home, Habits, Research</text_content>
+      <semantic_role>navigation</semantic_role>
+      <layout_width>match_parent</layout_width>
+      <layout_height>64dp</layout_height>
+      <layout_alignment>bottom</layout_alignment>
+      <layout_padding>horizontal:16dp</layout_padding>
+      <layout_margin>0dp</layout_margin>
+      <background_color>rgba(244, 247, 246, 0.82)</background_color>
+      <background_gradient>none</background_gradient>
+      <corner_radius>0dp</corner_radius>
+      <border_width>1dp</border_width>
+      <border_color>rgba(255, 255, 255, 0.7)</border_color>
+      <elevation_shadow>0 -8px 30px rgba(0,25,50,0.05)</elevation_shadow>
+      <backdrop_filter>blur(20dp)</backdrop_filter>
+      <font_family>Plus Jakarta Sans</font_family>
+      <font_size>12sp</font_size>
+      <font_weight>600</font_weight>
+      <text_color>#64748b</text_color>
+      <text_alignment>center</text_alignment>
+      <responsive_mobile>h-16 px-4</responsive_mobile>
+      <responsive_tablet>h-18 px-8</responsive_tablet>
+    </element>
+  </elements>
+</screen_manifest>
