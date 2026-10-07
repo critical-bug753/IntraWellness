@@ -65,8 +65,7 @@ public class ChatbotActivity extends AppCompatActivity {
         recyclerChat.setLayoutManager(layoutManager);
         recyclerChat.setAdapter(adapter);
         adapter.add(ChatMessage.assistant(
-                "A space to talk through what’s on your mind.",
-                "Share as much or as little as you like. I’ll help you identify one practical next step."));
+                "Hi, I’m here to listen. What’s on your mind?"));
 
         buttonSend.setOnClickListener(v -> {
             HapticHelper.performTactileFeedback(v);
@@ -104,7 +103,7 @@ public class ChatbotActivity extends AppCompatActivity {
         try {
             json.put("user_message", message);
         } catch (JSONException e) {
-            adapter.replace(pendingPosition, ChatMessage.assistant("Message not sent", "Please try again."));
+            adapter.replace(pendingPosition, ChatMessage.assistant("I couldn’t send that. Please try again."));
             setRequestInFlight(false);
             return;
         }
@@ -142,7 +141,7 @@ public class ChatbotActivity extends AppCompatActivity {
                 } catch (Exception parseError) {
                     answer = null;
                 }
-                if (answer == null || isBlank(answer.getProblemIdentified()) || isBlank(answer.getSolution())) {
+                if (answer == null || isBlank(answer.getAnswer())) {
                     runOnUiThread(() -> finishWithError(pendingPosition,
                             "I couldn’t read that response. Please try again."));
                     return;
@@ -150,8 +149,7 @@ public class ChatbotActivity extends AppCompatActivity {
                 ChatGuideResponse finalAnswer = answer;
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    adapter.replace(pendingPosition, ChatMessage.assistant(
-                            finalAnswer.getProblemIdentified(), finalAnswer.getSolution()));
+                    adapter.replace(pendingPosition, ChatMessage.assistant(finalAnswer.getAnswer()));
                     recyclerChat.scrollToPosition(adapter.getItemCount() - 1);
                     setRequestInFlight(false);
                 });
@@ -161,7 +159,7 @@ public class ChatbotActivity extends AppCompatActivity {
 
     private void finishWithError(int position, String message) {
         if (isFinishing() || isDestroyed()) return;
-        adapter.replace(position, ChatMessage.assistant("The message wasn’t answered", message));
+        adapter.replace(position, ChatMessage.assistant(message));
         recyclerChat.scrollToPosition(adapter.getItemCount() - 1);
         setRequestInFlight(false);
     }

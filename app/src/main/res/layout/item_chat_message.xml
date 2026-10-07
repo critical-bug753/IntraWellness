@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingVertical="5dp">
 
     <com.google.android.material.card.MaterialCardView
@@ -17,67 +17,14 @@
         app:strokeColor="@color/intra_stroke_subtle"
         app:strokeWidth="1dp">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvChatMessageText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="15dp">
-
-            <TextView
-                android:id="@+id/tvChatRole"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Intra guide"
-                android:textColor="@color/intra_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvChatProblemLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Problem"
-                android:textColor="@color/intra_text_headline"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvChatProblem"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:lineSpacingExtra="3dp"
-                android:textColor="@color/intra_text_body"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tvChatUserBody"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:lineSpacingExtra="3dp"
-                android:textColor="@color/intra_text_white"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tvChatSolutionLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Solution"
-                android:textColor="@color/intra_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvChatSolution"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:lineSpacingExtra="3dp"
-                android:textColor="@color/intra_text_body"
-                android:textSize="14sp" />
-        </LinearLayout>
+            android:lineSpacingExtra="3dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:textColor="@color/intra_text_body"
+            android:textSize="15sp" />
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

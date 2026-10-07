@@ -42,72 +42,93 @@ serve(async (req: Request) => {
       return json({ error: "The chat guide is not configured." }, 500);
     }
 
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(30_000),
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text:
-                `You are Intra, a warm, practical wellness guide. Reply to the user's concern with one brief, accurate summary and a few concrete, gentle next steps. Do not diagnose, claim to replace professional care, or promise a health outcome. Respect the user's context, avoid judgment, and do not repeat private details unnecessarily. If the user describes imminent danger or intent to harm themselves or someone else, prioritize immediate safety: encourage contacting local emergency services or a trusted person now and moving to a safer place; do not invent hotline numbers. Return only the required JSON fields.`,
-            }],
-          },
-          contents: [{ role: "user", parts: [{ text: userMessage.trim() }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                problem_identified: { type: "STRING" },
-                solution: { type: "STRING" },
-              },
-              required: ["problem_identified", "solution"],
-            },
-          },
-        }),
+    const geminiPayload = {
+      systemInstruction: {
+        parts: [{
+          text:
+            `You are Intra, a warm, practical wellness chatbot. Talk naturally, like a thoughtful person in a conversation. Answer the user's actual message directly and keep the response clear, empathetic, and appropriately concise. Do not format the reply as a report, and do not use labels such as Problem, Solution, or Summary, or bullet points unless the user asks for them. Do not diagnose, claim to replace professional care, or promise a health outcome. Respect the user's context and avoid repeating private details unnecessarily. If the user describes imminent danger or intent to harm themselves or someone else, prioritize immediate safety: encourage contacting local emergency services or a trusted person now and moving to a safer place; do not invent hotline numbers. Put the complete natural-language reply in the answer field.`,
+        }],
       },
-    );
+      contents: [{ role: "user", parts: [{ text: userMessage.trim() }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            answer: { type: "STRING" },
+          },
+          required: ["answer"],
+        },
+      },
+    };
 
-    if (!upstream.ok) {
-      // Keep the user message and upstream payload out of logs and client errors.
-      return json({ error: "The chat guide could not answer right now." }, 502);
+    // Use the low-cost stable model first. Fall back if a model is unavailable,
+    // rate-limited, overloaded, times out, or returns malformed structured JSON.
+    const modelIds = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+    let answer: string | null = null;
+    let lastFailure = "unavailable";
+
+    for (const modelId of modelIds) {
+      try {
+        const upstream = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: AbortSignal.timeout(18_000),
+            body: JSON.stringify(geminiPayload),
+          },
+        );
+
+        if (!upstream.ok) {
+          // Never log prompts, API keys, or raw upstream bodies.
+          console.warn("Gemini model request failed", modelId, upstream.status);
+          lastFailure = `upstream_${upstream.status}`;
+          continue;
+        }
+
+        const upstreamData = await upstream.json();
+        const candidateText = upstreamData?.candidates?.[0]?.content?.parts?.[0]
+          ?.text;
+        if (typeof candidateText !== "string") {
+          lastFailure = "empty_candidate";
+          continue;
+        }
+
+        let parsed: { answer?: unknown };
+        try {
+          parsed = JSON.parse(candidateText);
+        } catch {
+          lastFailure = "invalid_json";
+          continue;
+        }
+
+        if (
+          typeof parsed.answer === "string" &&
+          parsed.answer.trim() && parsed.answer.length <= 3500
+        ) {
+          answer = parsed.answer.trim();
+          break;
+        }
+        lastFailure = "invalid_schema";
+      } catch (error) {
+        lastFailure = error instanceof DOMException &&
+            error.name === "TimeoutError"
+          ? "timeout"
+          : "network_error";
+        console.warn("Gemini model attempt failed", modelId, lastFailure);
+      }
     }
 
-    const upstreamData = await upstream.json();
-    const candidateText = upstreamData?.candidates?.[0]?.content?.parts?.[0]
-      ?.text;
-    if (typeof candidateText !== "string") {
-      return json({ error: "The chat guide returned no answer." }, 502);
-    }
-
-    let answer: { problem_identified?: unknown; solution?: unknown };
-    try {
-      answer = JSON.parse(candidateText);
-    } catch {
-      return json(
-        { error: "The chat guide returned an unreadable answer." },
-        502,
-      );
-    }
-
-    if (
-      typeof answer.problem_identified !== "string" ||
-      typeof answer.solution !== "string" ||
-      !answer.problem_identified.trim() || !answer.solution.trim() ||
-      answer.problem_identified.length > 500 || answer.solution.length > 3000
-    ) {
-      return json(
-        { error: "The chat guide returned an incomplete answer." },
-        502,
-      );
+    if (!answer) {
+      console.warn("All Gemini chat models failed", lastFailure);
+      return json({
+        error: "The AI guide is temporarily busy. Please try again shortly.",
+      }, 503);
     }
 
     return json({
-      problem_identified: answer.problem_identified.trim(),
-      solution: answer.solution.trim(),
+      answer,
     });
   } catch (error) {
     const isTimeout = error instanceof DOMException &&

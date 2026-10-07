@@ -7,18 +7,26 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
+import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
-import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.media.app.NotificationCompat.MediaStyle;
 
@@ -26,25 +34,37 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * YouTube Data API search plus an official embedded player controlled by native buttons.
- * Supports background survival via a foreground service with full media controls.
+ * YouTube embed player with auto-start + background survival.
+ *
+ * Manifest (required):
+ *
+ * <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+ * <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+ * <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+ * <uses-permission android:name="android.permission.WAKE_LOCK" />
+ *
+ * <service
+ *     android:name="com.intra.wellness.music.IntraMusicPlayer$KeepAliveService"
+ *     android:exported="false"
+ *     android:foregroundServiceType="mediaPlayback" />
  */
 public final class IntraMusicPlayer {
 
-    public static final String ACTION_TOGGLE = "com.intra.wellness.music.ACTION_TOGGLE";
-    public static final String ACTION_NEXT = "com.intra.wellness.music.ACTION_NEXT";
+    public static final String ACTION_TOGGLE   = "com.intra.wellness.music.ACTION_TOGGLE";
+    public static final String ACTION_NEXT     = "com.intra.wellness.music.ACTION_NEXT";
     public static final String ACTION_PREVIOUS = "com.intra.wellness.music.ACTION_PREVIOUS";
 
-    private static final String PLAYER_ORIGIN = "https://com.intra.wellness";
-    private static final String KEEP_ALIVE_CHANNEL_ID = "intra_music_keepalive";
-    private static final int KEEP_ALIVE_NOTIFICATION_ID = 4242;
+    private static final String PLAYER_ORIGIN             = "https://com.intra.wellness";
+    private static final String KEEP_ALIVE_CHANNEL_ID     = "intra_music_keepalive";
+    private static final int    KEEP_ALIVE_NOTIFICATION_ID = 4242;
 
     private static IntraMusicPlayer instance;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private WebView playbackWebView;
+    private BackgroundPlayWebView playbackWebView;
     private final List<PlayerListener> listeners = new ArrayList<>();
     private List<YouTubeTrack> currentPlaylist = new ArrayList<>();
     private int currentIndex = -1;
@@ -53,11 +73,32 @@ public final class IntraMusicPlayer {
     private boolean playerReady;
     private boolean isPlaying;
     private Boolean pendingPlaybackState;
-
-    /** When true, onPause does NOT destroy the WebView / stop playback. */
     private boolean keepPlayingInBackground = false;
+    private Context appContext;
 
-    private Context appContext; 
+    private final AtomicLong currentPositionMs = new AtomicLong(0);
+    private final AtomicLong durationMs = new AtomicLong(0);
+    private static final long POSITION_POLL_INTERVAL_MS = 1000L;
+
+    private AudioManager audioManager;
+    private AudioFocusRequest audioFocusRequest;
+
+    private final Runnable positionPoller = new Runnable() {
+        @Override
+        public void run() {
+            if (playbackWebView != null && playerReady && isPlaying) {
+                playbackWebView.evaluateJavascript(
+                        "if(window.intraPlayer){" +
+                                "  IntraBridge.onPosition(" +
+                                "    window.intraPlayer.getCurrentTime()*1000," +
+                                "    window.intraPlayer.getDuration()*1000);" +
+                                "}", null);
+            }
+            if (isPlaying) {
+                mainHandler.postDelayed(this, POSITION_POLL_INTERVAL_MS);
+            }
+        }
+    };
 
     public interface PlayerListener {
         void onSearchResults(String query, List<YouTubeTrack> tracks);
@@ -73,24 +114,81 @@ public final class IntraMusicPlayer {
         return instance;
     }
 
+    // -------------------------------------------------------------------------
+    // WebView that never pauses media
+    // -------------------------------------------------------------------------
+    public static class BackgroundPlayWebView extends WebView {
+        public BackgroundPlayWebView(Context context) {
+            super(context);
+        }
+
+        @Override
+        public void onPause() {
+            // Intentionally empty – never pause media
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+        }
+
+        @Override
+        protected void onWindowVisibilityChanged(int visibility) {
+            // Always report VISIBLE to Chromium
+            if (visibility != View.GONE) {
+                super.onWindowVisibilityChanged(View.VISIBLE);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Init – creates a 0×0 WebView
+    // -------------------------------------------------------------------------
     public void initPlayer(Context context) {
         if (playbackWebView != null) return;
 
         appContext = context.getApplicationContext();
+        audioManager = (AudioManager) appContext.getSystemService(Context.AUDIO_SERVICE);
 
-        playbackWebView = new WebView(context);
+        playbackWebView = new BackgroundPlayWebView(appContext);
+
+        // Force 0×0 so the surface is invisible
+        ViewGroup.LayoutParams zero = new ViewGroup.LayoutParams(0, 0);
+        playbackWebView.setLayoutParams(zero);
+        playbackWebView.measure(
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.EXACTLY));
+        playbackWebView.layout(0, 0, 0, 0);
+
         WebSettings settings = playbackWebView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setMediaPlaybackRequiresUserGesture(false);   // required for autoplay
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+        settings.setOffscreenPreRaster(true);
+
         playbackWebView.setWebChromeClient(new WebChromeClient());
-        playbackWebView.setBackgroundColor(android.graphics.Color.BLACK);
+        playbackWebView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+
+        playbackWebView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                injectVisibilitySpoof(view);
+            }
+        });
+
         playbackWebView.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void onPlayerReady() {
                 mainHandler.post(() -> {
                     playerReady = true;
+                    injectVisibilitySpoof(playbackWebView);
+
+                    // Auto-start
+                    applyPlaybackState(true);
+
                     if (pendingPlaybackState != null) {
                         boolean shouldPlay = pendingPlaybackState;
                         pendingPlaybackState = null;
@@ -102,33 +200,88 @@ public final class IntraMusicPlayer {
             @JavascriptInterface
             public void onPlaybackState(int state) {
                 mainHandler.post(() -> {
-                    boolean playing = state == 1;
+                    boolean playing = (state == 1);
                     if (isPlaying != playing) {
                         isPlaying = playing;
                         if (isPlaying) {
+                            requestAudioFocus();
                             startBackgroundKeepAlive();
+                            startPositionPolling();
+                        } else {
+                            stopPositionPolling();
                         }
-                        for (PlayerListener listener : new ArrayList<>(listeners)) {
-                            listener.onPlaybackStateChanged(isPlaying);
+                        for (PlayerListener l : new ArrayList<>(listeners)) {
+                            l.onPlaybackStateChanged(isPlaying);
                         }
                     }
+                    if (state == 0) { // ended
+                        nextTrack();
+                    }
+                });
+            }
+
+            @JavascriptInterface
+            public void onPosition(double positionMs, double duration) {
+                mainHandler.post(() -> {
+                    currentPositionMs.set(Math.max(0, (long) positionMs));
+                    if (duration > 0) durationMs.set((long) duration);
                 });
             }
         }, "IntraBridge");
     }
 
+    /** Spoofs Page Visibility API so YouTube thinks the page is still visible. */
+    private void injectVisibilitySpoof(WebView webView) {
+        if (webView == null) return;
+        String js =
+                "(function(){" +
+                        "  try {" +
+                        "    Object.defineProperty(document,'hidden',{get:function(){return false},configurable:true});" +
+                        "    Object.defineProperty(document,'visibilityState',{get:function(){return 'visible'},configurable:true});" +
+                        "    document.addEventListener('visibilitychange',function(e){e.stopImmediatePropagation()},true);" +
+                        "    window.addEventListener('visibilitychange',function(e){e.stopImmediatePropagation()},true);" +
+                        "    Object.defineProperty(document,'webkitHidden',{get:function(){return false},configurable:true});" +
+                        "    Object.defineProperty(document,'webkitVisibilityState',{get:function(){return 'visible'},configurable:true});" +
+                        "  } catch(e){}" +
+                        "})();";
+        webView.evaluateJavascript(js, null);
+    }
+
+    /**
+     * Returns the (0×0) WebView.
+     * You can add it to your FrameLayout if you want, but it stays invisible.
+     */
     public View getPlayerView() {
         return playbackWebView;
     }
 
-    /**
-     * Call this when you want the process to stay alive
-     * even after the Activity is backgrounded.
-     */
+    // -------------------------------------------------------------------------
+    // Audio focus
+    // -------------------------------------------------------------------------
+    private void requestAudioFocus() {
+        if (audioManager == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (audioFocusRequest == null) {
+                audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                .build())
+                        .setOnAudioFocusChangeListener(focusChange -> { /* optional */ })
+                        .build();
+            }
+            audioManager.requestAudioFocus(audioFocusRequest);
+        } else {
+            audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Keep-alive service
+    // -------------------------------------------------------------------------
     public void startBackgroundKeepAlive() {
         keepPlayingInBackground = true;
         if (appContext == null) return;
-
         Intent i = new Intent(appContext, KeepAliveService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             appContext.startForegroundService(i);
@@ -139,6 +292,7 @@ public final class IntraMusicPlayer {
 
     public void stopBackgroundKeepAlive() {
         keepPlayingInBackground = false;
+        stopPositionPolling();
         if (appContext == null) return;
         appContext.stopService(new Intent(appContext, KeepAliveService.class));
     }
@@ -147,6 +301,9 @@ public final class IntraMusicPlayer {
         return keepPlayingInBackground;
     }
 
+    // -------------------------------------------------------------------------
+    // Search
+    // -------------------------------------------------------------------------
     public void search(String query) {
         String requestedQuery = query == null ? "" : query.trim();
         int generation = ++searchGeneration;
@@ -156,20 +313,22 @@ public final class IntraMusicPlayer {
                 List<YouTubeTrack> results = tracks == null ? new ArrayList<>() : new ArrayList<>(tracks);
                 currentPlaylist = results;
                 currentIndex = -1;
-                for (PlayerListener listener : new ArrayList<>(listeners)) {
-                    listener.onSearchResults(requestedQuery, results);
+                for (PlayerListener l : new ArrayList<>(listeners)) {
+                    l.onSearchResults(requestedQuery, results);
                 }
             }
-
             @Override public void onError(String error) {
                 if (generation != searchGeneration) return;
-                for (PlayerListener listener : new ArrayList<>(listeners)) {
-                    listener.onSearchError(requestedQuery, error);
+                for (PlayerListener l : new ArrayList<>(listeners)) {
+                    l.onSearchError(requestedQuery, error);
                 }
             }
         });
     }
 
+    // -------------------------------------------------------------------------
+    // Playback control
+    // -------------------------------------------------------------------------
     public void playTrack(YouTubeTrack track) {
         if (track == null || track.getId().isEmpty() || playbackWebView == null) return;
         currentTrack = track;
@@ -180,30 +339,66 @@ public final class IntraMusicPlayer {
                 break;
             }
         }
+        currentPositionMs.set(0);
+        durationMs.set(0);
         loadCurrentTrack();
-        for (PlayerListener listener : new ArrayList<>(listeners)) {
-            listener.onTrackChanged(track);
+        for (PlayerListener l : new ArrayList<>(listeners)) {
+            l.onTrackChanged(track);
         }
-        publishPlaybackState(false);
+        // Optimistic “playing” state + force auto-start
+        pendingPlaybackState = true;
+        publishPlaybackState(true);
     }
 
     private void loadCurrentTrack() {
         if (playbackWebView == null || currentTrack == null) return;
         playerReady = false;
-        pendingPlaybackState = null;
+        pendingPlaybackState = true;   // always auto-play after load
         String html = buildPlayerHtml(currentTrack.getId());
         playbackWebView.loadDataWithBaseURL(PLAYER_ORIGIN + "/", html, "text/html", "UTF-8", null);
     }
 
     private String buildPlayerHtml(String videoId) {
         String safeId = JSONObject.quote(videoId);
-        return "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>"
-                + "<style>html,body,#player{width:100%;height:100%;margin:0;background:#000;overflow:hidden}</style></head><body>"
-                + "<div id='player'></div><script>var intraPlayer;"
-                + "function onYouTubeIframeAPIReady(){intraPlayer=new YT.Player('player',{height:'100%',width:'100%',videoId:" + safeId
-                + ",playerVars:{autoplay:0,controls:1,playsinline:1,enablejsapi:1,rel:0,origin:'" + PLAYER_ORIGIN + "'},"
-                + "events:{onReady:function(){IntraBridge.onPlayerReady();},onStateChange:function(e){IntraBridge.onPlaybackState(e.data);}}});}"
-                + "</script><script src='https://www.youtube.com/iframe_api'></script></body></html>";
+
+        String spoofScript =
+                "Object.defineProperty(document,'hidden',{get:function(){return false},configurable:true});" +
+                        "Object.defineProperty(document,'visibilityState',{get:function(){return 'visible'},configurable:true});" +
+                        "document.addEventListener('visibilitychange',function(e){e.stopImmediatePropagation()},true);" +
+                        "Object.defineProperty(document,'webkitHidden',{get:function(){return false},configurable:true});" +
+                        "Object.defineProperty(document,'webkitVisibilityState',{get:function(){return 'visible'},configurable:true});";
+
+        return "<!doctype html><html><head>" +
+                "<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>" +
+                "<style>html,body,#player{width:1px;height:1px;margin:0;padding:0;overflow:hidden;opacity:0;pointer-events:none;}</style>" +
+                "<script>" + spoofScript + "</script>" +
+                "</head><body>" +
+                "<div id='player'></div>" +
+                "<script>var intraPlayer;" +
+                "function onYouTubeIframeAPIReady(){" +
+                "  intraPlayer=new YT.Player('player',{" +
+                "    height:'1',width:'1',videoId:" + safeId + "," +
+                "    playerVars:{" +
+                "      autoplay:1," +
+                "      controls:0," +
+                "      playsinline:1," +
+                "      enablejsapi:1," +
+                "      rel:0," +
+                "      modestbranding:1," +
+                "      origin:'" + PLAYER_ORIGIN + "'" +
+                "    }," +
+                "    events:{" +
+                "      onReady:function(e){" +
+                "        IntraBridge.onPlayerReady();" +
+                "        try{e.target.playVideo();}catch(ex){}" +
+                "      }," +
+                "      onStateChange:function(e){IntraBridge.onPlaybackState(e.data);}" +
+                "    }" +
+                "  });" +
+                "}" +
+                "</script>" +
+                "<script src='https://www.youtube.com/iframe_api'></script>" +
+                "</body></html>";
     }
 
     public void togglePlayPause() {
@@ -219,30 +414,58 @@ public final class IntraMusicPlayer {
 
     private void applyPlaybackState(boolean shouldPlay) {
         if (playbackWebView == null || !playerReady) return;
-        playbackWebView.evaluateJavascript(shouldPlay
-                ? "if(window.intraPlayer){window.intraPlayer.playVideo();}"
-                : "if(window.intraPlayer){window.intraPlayer.pauseVideo();}", null);
+        if (shouldPlay) requestAudioFocus();
+        playbackWebView.evaluateJavascript(
+                shouldPlay
+                        ? "if(window.intraPlayer){window.intraPlayer.playVideo();}"
+                        : "if(window.intraPlayer){window.intraPlayer.pauseVideo();}",
+                null);
         publishPlaybackState(shouldPlay);
     }
+
+    public void seekTo(long positionMs) {
+        if (playbackWebView == null || !playerReady) return;
+        double seconds = Math.max(0, positionMs) / 1000.0;
+        playbackWebView.evaluateJavascript(
+                "if(window.intraPlayer){window.intraPlayer.seekTo(" + seconds + ",true);}", null);
+        currentPositionMs.set(positionMs);
+    }
+
+    public long getCurrentPositionMs() { return currentPositionMs.get(); }
+    public long getDurationMs()        { return durationMs.get(); }
 
     private void publishPlaybackState(boolean playing) {
         isPlaying = playing;
         if (playing) {
             startBackgroundKeepAlive();
+            startPositionPolling();
+        } else {
+            stopPositionPolling();
         }
-        for (PlayerListener listener : new ArrayList<>(listeners)) {
-            listener.onPlaybackStateChanged(playing);
+        for (PlayerListener l : new ArrayList<>(listeners)) {
+            l.onPlaybackStateChanged(playing);
         }
     }
 
+    private void startPositionPolling() {
+        mainHandler.removeCallbacks(positionPoller);
+        mainHandler.post(positionPoller);
+    }
+
+    private void stopPositionPolling() {
+        mainHandler.removeCallbacks(positionPoller);
+    }
+
+    /**
+     * CRITICAL: while keep-alive is active we do NOTHING.
+     * Never call webView.onPause(), never change size, never destroy.
+     */
     public void onPause() {
-        if (keepPlayingInBackground) {
-            return;
-        }
+        if (keepPlayingInBackground) return;
         if (playbackWebView != null) {
             playerReady = false;
             isPlaying = false;
-            playbackWebView.onPause();
+            stopPositionPolling();
             playbackWebView.loadUrl("about:blank");
         }
     }
@@ -250,6 +473,7 @@ public final class IntraMusicPlayer {
     public void onResume() {
         if (playbackWebView != null) {
             playbackWebView.onResume();
+            injectVisibilitySpoof(playbackWebView);
         }
         if (!keepPlayingInBackground && playbackWebView != null && currentTrack != null) {
             loadCurrentTrack();
@@ -281,29 +505,73 @@ public final class IntraMusicPlayer {
     public YouTubeTrack getCurrentTrack() { return currentTrack; }
     public boolean isPlaying() { return isPlaying; }
 
+    // =========================================================================
+    // Foreground service
+    // =========================================================================
     public static class KeepAliveService extends Service implements PlayerListener {
 
         private MediaSessionCompat mediaSession;
+        private PowerManager.WakeLock wakeLock;
+        private Handler serviceHandler;
 
         @Override
         public void onCreate() {
             super.onCreate();
+            serviceHandler = new Handler(Looper.getMainLooper());
+
             mediaSession = new MediaSessionCompat(this, "IntraMusicPlayer");
+            mediaSession.setFlags(
+                    MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS
+                            | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
+            mediaSession.setCallback(new MediaSessionCompat.Callback() {
+                @Override public void onPlay() {
+                    IntraMusicPlayer p = IntraMusicPlayer.getInstance();
+                    if (!p.isPlaying()) p.togglePlayPause();
+                }
+                @Override public void onPause() {
+                    IntraMusicPlayer p = IntraMusicPlayer.getInstance();
+                    if (p.isPlaying()) p.togglePlayPause();
+                }
+                @Override public void onSkipToNext()     { IntraMusicPlayer.getInstance().nextTrack(); }
+                @Override public void onSkipToPrevious() { IntraMusicPlayer.getInstance().previousTrack(); }
+                @Override public void onSeekTo(long pos) { IntraMusicPlayer.getInstance().seekTo(pos); }
+                @Override public void onStop() {
+                    IntraMusicPlayer.getInstance().stopBackgroundKeepAlive();
+                    stopSelf();
+                }
+            });
+            mediaSession.setActive(true);
+
             createNotificationChannel();
             IntraMusicPlayer.getInstance().addListener(this);
-            startForeground(KEEP_ALIVE_NOTIFICATION_ID, buildNotification());
+
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "IntraMusic:KeepAlive");
+                wakeLock.setReferenceCounted(false);
+                wakeLock.acquire(12 * 60 * 60 * 1000L);
+            }
+
+            Notification n = buildNotification();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(KEEP_ALIVE_NOTIFICATION_ID, n,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(KEEP_ALIVE_NOTIFICATION_ID, n);
+            }
+            updateMediaSession();
         }
 
         private void createNotificationChannel() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                NotificationChannel channel = new NotificationChannel(
+                NotificationChannel ch = new NotificationChannel(
                         KEEP_ALIVE_CHANNEL_ID,
-                        "Music / Connection Keep-Alive",
-                        NotificationManager.IMPORTANCE_LOW
-                );
-                channel.setDescription("Keeps the app process alive while music plays");
+                        "Music Keep-Alive",
+                        NotificationManager.IMPORTANCE_LOW);
+                ch.setDescription("Keeps music playing in background");
+                ch.setShowBadge(false);
                 NotificationManager nm = getSystemService(NotificationManager.class);
-                if (nm != null) nm.createNotificationChannel(channel);
+                if (nm != null) nm.createNotificationChannel(ch);
             }
         }
 
@@ -312,74 +580,105 @@ public final class IntraMusicPlayer {
             YouTubeTrack track = player.getCurrentTrack();
             boolean playing = player.isPlaying();
 
-            Intent toggleIntent = new Intent(this, KeepAliveService.class).setAction(ACTION_TOGGLE);
-            PendingIntent togglePending = PendingIntent.getService(this, 1, toggleIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent togglePi = PendingIntent.getService(this, 1,
+                    new Intent(this, KeepAliveService.class).setAction(ACTION_TOGGLE),
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent nextPi = PendingIntent.getService(this, 2,
+                    new Intent(this, KeepAliveService.class).setAction(ACTION_NEXT),
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent prevPi = PendingIntent.getService(this, 3,
+                    new Intent(this, KeepAliveService.class).setAction(ACTION_PREVIOUS),
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-            Intent nextIntent = new Intent(this, KeepAliveService.class).setAction(ACTION_NEXT);
-            PendingIntent nextPending = PendingIntent.getService(this, 2, nextIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-            Intent prevIntent = new Intent(this, KeepAliveService.class).setAction(ACTION_PREVIOUS);
-            PendingIntent prevPending = PendingIntent.getService(this, 3, prevIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-            int playPauseIcon = playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
+            int icon = playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
 
             return new NotificationCompat.Builder(this, KEEP_ALIVE_CHANNEL_ID)
                     .setContentTitle(track != null ? track.getTitle() : "Intra Music")
                     .setContentText(track != null ? track.getArtist() : "Streaming...")
                     .setSmallIcon(android.R.drawable.ic_media_play)
                     .setOngoing(true)
+                    .setOnlyAlertOnce(true)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                    .addAction(android.R.drawable.ic_media_previous, "Previous", prevPending)
-                    .addAction(playPauseIcon, "Toggle", togglePending)
-                    .addAction(android.R.drawable.ic_media_next, "Next", nextPending)
-                    .setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
+                    .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+                    .addAction(android.R.drawable.ic_media_previous, "Previous", prevPi)
+                    .addAction(icon, playing ? "Pause" : "Play", togglePi)
+                    .addAction(android.R.drawable.ic_media_next, "Next", nextPi)
+                    .setStyle(new MediaStyle()
                             .setShowActionsInCompactView(0, 1, 2)
                             .setMediaSession(mediaSession.getSessionToken()))
                     .build();
+        }
+
+        private void updateMediaSession() {
+            IntraMusicPlayer player = IntraMusicPlayer.getInstance();
+            YouTubeTrack track = player.getCurrentTrack();
+            long pos = player.getCurrentPositionMs();
+            long dur = player.getDurationMs();
+            boolean playing = player.isPlaying();
+
+            MediaMetadataCompat.Builder meta = new MediaMetadataCompat.Builder();
+            if (track != null) {
+                meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, track.getTitle());
+                meta.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, track.getArtist());
+            }
+            if (dur > 0) meta.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, dur);
+            mediaSession.setMetadata(meta.build());
+
+            long actions = PlaybackStateCompat.ACTION_PLAY
+                    | PlaybackStateCompat.ACTION_PAUSE
+                    | PlaybackStateCompat.ACTION_PLAY_PAUSE
+                    | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+                    | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+                    | PlaybackStateCompat.ACTION_SEEK_TO
+                    | PlaybackStateCompat.ACTION_STOP;
+
+            mediaSession.setPlaybackState(new PlaybackStateCompat.Builder()
+                    .setActions(actions)
+                    .setState(playing ? PlaybackStateCompat.STATE_PLAYING
+                                    : PlaybackStateCompat.STATE_PAUSED,
+                            pos, playing ? 1.0f : 0f)
+                    .build());
         }
 
         @Override
         public int onStartCommand(Intent intent, int flags, int startId) {
             if (intent != null && intent.getAction() != null) {
                 switch (intent.getAction()) {
-                    case ACTION_TOGGLE:
-                        IntraMusicPlayer.getInstance().togglePlayPause();
-                        break;
-                    case ACTION_NEXT:
-                        IntraMusicPlayer.getInstance().nextTrack();
-                        break;
-                    case ACTION_PREVIOUS:
-                        IntraMusicPlayer.getInstance().previousTrack();
-                        break;
+                    case ACTION_TOGGLE:   IntraMusicPlayer.getInstance().togglePlayPause(); break;
+                    case ACTION_NEXT:     IntraMusicPlayer.getInstance().nextTrack(); break;
+                    case ACTION_PREVIOUS: IntraMusicPlayer.getInstance().previousTrack(); break;
                 }
             }
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(KEEP_ALIVE_NOTIFICATION_ID, buildNotification());
+            updateMediaSession();
             return START_STICKY;
         }
 
-        @Override public void onSearchResults(String query, List<YouTubeTrack> tracks) {}
-        @Override public void onSearchError(String query, String error) {}
-        @Override public void onTrackChanged(YouTubeTrack track) { updateNotification(); }
-        @Override public void onPlaybackStateChanged(boolean isPlaying) { updateNotification(); }
+        @Override public void onSearchResults(String q, List<YouTubeTrack> t) {}
+        @Override public void onSearchError(String q, String e) {}
+        @Override public void onTrackChanged(YouTubeTrack t) { updateNotificationAndSession(); }
+        @Override public void onPlaybackStateChanged(boolean p) { updateNotificationAndSession(); }
 
-        private void updateNotification() {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null) {
-                nm.notify(KEEP_ALIVE_NOTIFICATION_ID, buildNotification());
-            }
+        private void updateNotificationAndSession() {
+            serviceHandler.post(() -> {
+                updateMediaSession();
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null) nm.notify(KEEP_ALIVE_NOTIFICATION_ID, buildNotification());
+            });
         }
 
         @Override
         public void onDestroy() {
             IntraMusicPlayer.getInstance().removeListener(this);
             if (mediaSession != null) {
+                mediaSession.setActive(false);
                 mediaSession.release();
             }
+            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
             super.onDestroy();
         }
 
-        @Override
-        public IBinder onBind(Intent intent) {
-            return null;
-        }
+        @Override public IBinder onBind(Intent intent) { return null; }
     }
 }

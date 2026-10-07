@@ -8,8 +8,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 import com.intra.wellness.R;
@@ -22,12 +22,15 @@ final class ChatMessageAdapter extends RecyclerView.Adapter<ChatMessageAdapter.M
     private final List<ChatMessage> messages = new ArrayList<>();
 
     @Override
-    public int getItemViewType(int position) { return messages.get(position).getType(); }
+    public int getItemViewType(int position) {
+        return messages.get(position).getType();
+    }
 
     @NonNull
     @Override
     public MessageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View row = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_chat_message, parent, false);
+        View row = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_chat_message, parent, false);
         return new MessageViewHolder(row);
     }
 
@@ -35,36 +38,27 @@ final class ChatMessageAdapter extends RecyclerView.Adapter<ChatMessageAdapter.M
     public void onBindViewHolder(@NonNull MessageViewHolder holder, int position) {
         ChatMessage message = messages.get(position);
         boolean isUser = message.getType() == ChatMessage.TYPE_USER;
-        LinearLayout.LayoutParams rowParams = (LinearLayout.LayoutParams) holder.bubble.getLayoutParams();
+
+        LinearLayout.LayoutParams rowParams =
+                (LinearLayout.LayoutParams) holder.bubble.getLayoutParams();
         rowParams.gravity = isUser ? Gravity.END : Gravity.START;
         holder.bubble.setLayoutParams(rowParams);
-        int maxBubbleWidth = (int) (holder.itemView.getResources().getDisplayMetrics().widthPixels * 0.82f);
-        holder.tvProblem.setMaxWidth(maxBubbleWidth);
-        holder.tvSolution.setMaxWidth(maxBubbleWidth);
-        holder.tvBody.setMaxWidth(maxBubbleWidth);
+
+        int maxBubbleWidth = (int) (holder.itemView.getResources()
+                .getDisplayMetrics().widthPixels * 0.82f);
+        holder.messageText.setMaxWidth(maxBubbleWidth);
+        holder.messageText.setText(message.getText());
+        holder.messageText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(),
+                isUser ? R.color.intra_text_white : R.color.intra_text_body));
+        holder.messageText.setAlpha(message.isPending() ? 0.7f : 1f);
         holder.bubble.setCardBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(),
                 isUser ? R.color.intra_primary : R.color.intra_card_bg));
-        holder.tvRole.setText(isUser ? "You" : "Intra guide");
-        holder.tvRole.setTextColor(ContextCompat.getColor(holder.itemView.getContext(),
-                isUser ? R.color.intra_text_white : R.color.intra_primary));
-        holder.tvProblem.setText(message.getProblem() == null ? "" : message.getProblem());
-        holder.tvSolution.setText(message.getSolution() == null ? "" : message.getSolution());
-        holder.tvProblemLabel.setVisibility(!isUser && !message.isPending() ? View.VISIBLE : View.GONE);
-        holder.tvProblem.setVisibility(message.getProblem() == null ? View.GONE : View.VISIBLE);
-        holder.tvSolutionLabel.setVisibility(!isUser ? View.VISIBLE : View.GONE);
-        holder.tvSolution.setVisibility(message.getSolution() == null ? View.GONE : View.VISIBLE);
-        holder.tvSolutionLabel.setText(message.isPending() ? "Intra is thinking" : "Solution");
-        holder.tvBody.setVisibility(isUser ? View.VISIBLE : View.GONE);
-        holder.tvBody.setText(isUser && message.getProblem() != null ? message.getProblem() : "");
-        holder.tvProblem.setVisibility(isUser ? View.GONE : holder.tvProblem.getVisibility());
-        holder.tvBody.setTextColor(ContextCompat.getColor(holder.itemView.getContext(),
-                isUser ? R.color.intra_text_white : R.color.intra_text_body));
-        holder.tvProblem.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.intra_text_headline));
-        holder.tvSolution.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.intra_text_body));
     }
 
     @Override
-    public int getItemCount() { return messages.size(); }
+    public int getItemCount() {
+        return messages.size();
+    }
 
     int add(ChatMessage message) {
         int position = messages.size();
@@ -81,17 +75,12 @@ final class ChatMessageAdapter extends RecyclerView.Adapter<ChatMessageAdapter.M
 
     static final class MessageViewHolder extends RecyclerView.ViewHolder {
         final MaterialCardView bubble;
-        final TextView tvRole, tvProblemLabel, tvProblem, tvSolutionLabel, tvSolution, tvBody;
+        final TextView messageText;
 
         MessageViewHolder(@NonNull View itemView) {
             super(itemView);
             bubble = itemView.findViewById(R.id.cardChatBubble);
-            tvRole = itemView.findViewById(R.id.tvChatRole);
-            tvProblemLabel = itemView.findViewById(R.id.tvChatProblemLabel);
-            tvProblem = itemView.findViewById(R.id.tvChatProblem);
-            tvSolutionLabel = itemView.findViewById(R.id.tvChatSolutionLabel);
-            tvSolution = itemView.findViewById(R.id.tvChatSolution);
-            tvBody = itemView.findViewById(R.id.tvChatUserBody);
+            messageText = itemView.findViewById(R.id.tvChatMessageText);
         }
     }
 }
