@@ -18,6 +18,7 @@ public class SmallThingsDirectoryActivity extends AppCompatActivity {
         setContentView(R.layout.activity_practices);
 
         View cardMusic = findViewById(R.id.cardPracticeMusic);
+        View cardChatGuide = findViewById(R.id.cardPracticeChatGuide);
         View cardWalk = findViewById(R.id.cardPracticeWalk);
         View cardBreathe = findViewById(R.id.cardPracticeBreathe);
 
@@ -26,6 +27,13 @@ public class SmallThingsDirectoryActivity extends AppCompatActivity {
                 HapticHelper.performTactileFeedback(v);
                 Intent intent = new Intent(this, SpotifyHubActivity.class);
                 NavigationHelper.openBottomUp(this, intent);
+            });
+        }
+
+        if (cardChatGuide != null) {
+            cardChatGuide.setOnClickListener(v -> {
+                HapticHelper.performTactileFeedback(v);
+                NavigationHelper.openBottomUp(this, new Intent(this, ChatbotActivity.class));
             });
         }
 

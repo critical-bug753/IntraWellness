@@ -226,10 +226,9 @@
 
                     <FrameLayout
                         android:id="@+id/youtubePlayerContainer"
-                        android:alpha="0.5"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_marginTop="220dp"
+                        android:layout_height="200dp"
+                        android:layout_marginTop="16dp"
                         android:background="@android:color/black" />
 
                     <LinearLayout

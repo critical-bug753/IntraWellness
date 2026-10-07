@@ -115,6 +115,13 @@
             tools:ignore="LockedOrientationActivity" />
 
         <activity
+            android:name=".ui.ChatbotActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="LockedOrientationActivity" />
+
+        <activity
             android:name=".ui.SpotifyHubActivity"
             android:exported="false"
             android:screenOrientation="portrait"

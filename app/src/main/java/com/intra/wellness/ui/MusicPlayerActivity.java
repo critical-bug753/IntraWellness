@@ -27,6 +27,7 @@ import java.util.List;
 
 public class MusicPlayerActivity extends AppCompatActivity implements IntraMusicPlayer.PlayerListener {
     public static final String EXTRA_INITIAL_SEARCH_QUERY = "initial_youtube_search_query";
+    public static final String EXTRA_INITIAL_VIDEO_ID = "initial_youtube_video_id";
 
     private IntraMusicPlayer musicPlayer;
     private RecyclerView rvSearchResults;
@@ -87,10 +88,16 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
             musicPlayer.nextTrack();
         });
 
-        String initialQuery = getIntent().getStringExtra(EXTRA_INITIAL_SEARCH_QUERY);
-        if (initialQuery != null && !initialQuery.trim().isEmpty()) {
+        String initialVideoId = getIntent().getStringExtra(EXTRA_INITIAL_VIDEO_ID);
+        if (initialVideoId != null && initialVideoId.matches("[A-Za-z0-9_-]{11}")) {
+            musicPlayer.playTrack(new YouTubeTrack(initialVideoId, "Healing music", "YouTube", "",
+                    "https://img.youtube.com/vi/" + initialVideoId + "/hqdefault.jpg"));
+        } else {
+            String initialQuery = getIntent().getStringExtra(EXTRA_INITIAL_SEARCH_QUERY);
+            if (initialQuery != null && !initialQuery.trim().isEmpty()) {
             etSearch.setText(initialQuery.trim());
             searchYouTubeFirst(initialQuery.trim());
+            }
         }
 
         YouTubeTrack current = musicPlayer.getCurrentTrack();

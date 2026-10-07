@@ -25,7 +25,6 @@ import okhttp3.Response;
 public final class YouTubeWebSearchEngine {
     private static final String API_URL = "https://www.googleapis.com/youtube/v3/search";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    // Deliberately separate from SupabaseConfig: its BODY logger would log the API key in the URL.
     private static final OkHttpClient HTTP = new OkHttpClient.Builder()
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)

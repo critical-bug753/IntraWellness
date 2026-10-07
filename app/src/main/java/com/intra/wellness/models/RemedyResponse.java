@@ -11,6 +11,9 @@ public class RemedyResponse {
     
     @SerializedName("remedy")
     private String remedy;
+
+    @SerializedName("youtube_song_url")
+    private String youtubeSongUrl;
     
     @SerializedName("color_state")
     private String colorState;
@@ -23,6 +26,7 @@ public class RemedyResponse {
 
     public String getIdentifiedIssue() { return identifiedIssue; }
     public String getRemedy() { return remedy; }
+    public String getYoutubeSongUrl() { return youtubeSongUrl; }
     public String getColorState() { return colorState; }
     public String getPracticeType() { return practiceType; }
     public List<PracticeAction> getPractices() { return practices == null ? new ArrayList<>() : practices; }

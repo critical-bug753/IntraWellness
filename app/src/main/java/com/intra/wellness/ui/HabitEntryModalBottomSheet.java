@@ -2,6 +2,7 @@ package com.intra.wellness.ui;
 
 import android.app.Dialog;
 import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -192,9 +193,23 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
         TextView tvIssue = dialog.findViewById(R.id.tv_identified_issue);
         TextView tvRemedy = dialog.findViewById(R.id.tv_remedy);
         LinearLayout actionsContainer = dialog.findViewById(R.id.ll_practice_actions);
+        MaterialButton btnHealingMusic = dialog.findViewById(R.id.btn_play_healing_music);
 
         if (tvIssue != null) tvIssue.setText(response.getIdentifiedIssue());
         if (tvRemedy != null) tvRemedy.setText(response.getRemedy());
+
+        String suggestedVideoId = extractYouTubeVideoId(response.getYoutubeSongUrl());
+        if (btnHealingMusic != null && suggestedVideoId != null) {
+            btnHealingMusic.setVisibility(View.VISIBLE);
+            btnHealingMusic.setOnClickListener(v -> {
+                HapticHelper.performTactileFeedback(v);
+                Intent intent = new Intent(requireContext(), MusicPlayerActivity.class);
+                intent.putExtra(MusicPlayerActivity.EXTRA_INITIAL_VIDEO_ID, suggestedVideoId);
+                startActivity(intent);
+                dialog.dismiss();
+                dismiss();
+            });
+        }
 
         if (actionsContainer != null) {
             List<RemedyResponse.PracticeAction> actions = new ArrayList<>(response.getPractices());
@@ -229,6 +244,33 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
             }
         }
         dialog.show();
+    }
+
+    @Nullable
+    private String extractYouTubeVideoId(@Nullable String rawUrl) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) return null;
+        try {
+            Uri uri = Uri.parse(rawUrl.trim());
+            String host = uri.getHost();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null) return null;
+            host = host.toLowerCase(java.util.Locale.ROOT);
+            String videoId = null;
+            if ("youtu.be".equals(host)) {
+                videoId = uri.getLastPathSegment();
+            } else if ("youtube.com".equals(host) || "www.youtube.com".equals(host)
+                    || "m.youtube.com".equals(host) || "music.youtube.com".equals(host)) {
+                videoId = uri.getQueryParameter("v");
+                if (videoId == null) {
+                    List<String> segments = uri.getPathSegments();
+                    if (segments.size() >= 2 && ("embed".equals(segments.get(0)) || "shorts".equals(segments.get(0)))) {
+                        videoId = segments.get(1);
+                    }
+                }
+            }
+            return videoId != null && videoId.matches("[A-Za-z0-9_-]{11}") ? videoId : null;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private void routeToPractice(String practiceType) {
