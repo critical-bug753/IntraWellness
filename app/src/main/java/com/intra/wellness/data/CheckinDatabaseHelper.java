@@ -156,4 +156,15 @@ public class CheckinDatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return gist;
     }
+
+    /** Returns the latest submitted metric vector for contextual features such as chat and voice. */
+    public String getLatestCsvDimensions() {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT " + COL_CSV + " FROM " + TABLE_CHECKINS
+                + " ORDER BY " + COL_TIMESTAMP + " DESC LIMIT 1", null);
+        String csv = null;
+        if (cursor.moveToFirst()) csv = cursor.getString(0);
+        cursor.close();
+        return csv;
+    }
 }

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/intra_surface_light">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarVoiceCall"
+        android:layout_width="0dp"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/intra_surface_light"
+        android:title="Intra voice call"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:titleTextColor="@color/intra_text_headline"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvCallStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="44dp"
+        android:text="Preparing a gentle space…"
+        android:textColor="@color/intra_text_body"
+        android:textSize="15sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarVoiceCall" />
+
+    <FrameLayout
+        android:id="@+id/callAvatarHalo"
+        android:layout_width="232dp"
+        android:layout_height="232dp"
+        android:layout_marginTop="30dp"
+        android:background="@drawable/bg_call_halo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvCallStatus">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="✦"
+            android:textColor="@color/intra_primary"
+            android:textSize="76sp" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvCallCaption"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="28dp"
+        android:layout_marginTop="30dp"
+        android:gravity="center"
+        android:maxLines="4"
+        android:text="You don’t have to find the perfect words. I’m listening."
+        android:textColor="@color/intra_text_headline"
+        android:textSize="18sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/callAvatarHalo" />
+
+    <TextView
+        android:id="@+id/tvCallCheckinContext"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:text="Your latest check-in will guide this conversation."
+        android:textColor="@color/intra_text_body"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvCallCaption" />
+
+    <LinearLayout
+        android:id="@+id/callControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginBottom="42dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCallMute"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:layout_marginHorizontal="10dp"
+            android:minWidth="90dp"
+            android:text="Mute"
+            android:textColor="@color/intra_text_headline"
+            app:cornerRadius="32dp"
+            app:icon="@android:drawable/ic_btn_speak_now"
+            app:iconTint="@color/intra_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCallEnd"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginHorizontal="8dp"
+            android:contentDescription="End call"
+            android:text="✕"
+            android:textSize="24sp"
+            android:textColor="@color/intra_text_white"
+            app:backgroundTint="#D95B63"
+            app:cornerRadius="36dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCallSpeaker"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:layout_marginHorizontal="10dp"
+            android:minWidth="90dp"
+            android:text="Speaker"
+            android:textColor="@color/intra_text_headline"
+            app:cornerRadius="32dp"
+            app:icon="@android:drawable/ic_lock_silent_mode_off"
+            app:iconTint="@color/intra_primary" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

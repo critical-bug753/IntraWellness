@@ -31,7 +31,27 @@
         app:layout_constraintBottom_toTopOf="@id/chatComposer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbarChatbot" />
+        app:layout_constraintTop_toBottomOf="@id/chatSuggestionsScroll" />
+
+    <HorizontalScrollView
+        android:id="@+id/chatSuggestionsScroll"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:fillViewport="false"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarChatbot">
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chatSuggestions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            app:chipSpacingHorizontal="8dp"
+            app:singleLine="true" />
+    </HorizontalScrollView>
 
     <LinearLayout
         android:id="@+id/chatComposer"

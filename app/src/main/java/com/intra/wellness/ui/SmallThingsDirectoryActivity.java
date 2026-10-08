@@ -21,6 +21,21 @@ public class SmallThingsDirectoryActivity extends AppCompatActivity {
         View cardChatGuide = findViewById(R.id.cardPracticeChatGuide);
         View cardWalk = findViewById(R.id.cardPracticeWalk);
         View cardBreathe = findViewById(R.id.cardPracticeBreathe);
+        View cardVoiceCall = findViewById(R.id.cardPracticeVoiceCall);
+        View cardAlarm = findViewById(R.id.cardPracticeAlarm);
+
+        if (cardVoiceCall != null) {
+            cardVoiceCall.setOnClickListener(v -> {
+                HapticHelper.performTactileFeedback(v);
+                NavigationHelper.openBottomUp(this, new Intent(this, VoiceCallActivity.class));
+            });
+        }
+        if (cardAlarm != null) {
+            cardAlarm.setOnClickListener(v -> {
+                HapticHelper.performTactileFeedback(v);
+                NavigationHelper.openBottomUp(this, new Intent(this, AlarmActivity.class));
+            });
+        }
 
         if (cardMusic != null) {
             cardMusic.setOnClickListener(v -> {

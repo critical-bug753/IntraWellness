@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.text.Editable;
+import android.text.TextWatcher;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,6 +13,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.intra.wellness.data.CheckinDatabaseHelper;
 import com.intra.wellness.R;
 import com.intra.wellness.models.ChatGuideResponse;
 import com.intra.wellness.models.ChatMessage;
@@ -47,6 +52,9 @@ public class ChatbotActivity extends AppCompatActivity {
     private ImageButton buttonSend;
     private Call activeCall;
     private boolean requestInFlight;
+    private ChipGroup chatSuggestions;
+    private android.view.View chatSuggestionsScroll;
+    private boolean suggestionsDismissed;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +66,8 @@ public class ChatbotActivity extends AppCompatActivity {
         recyclerChat = findViewById(R.id.recyclerChatMessages);
         inputMessage = findViewById(R.id.etChatMessage);
         buttonSend = findViewById(R.id.btnSendChatMessage);
+        chatSuggestions = findViewById(R.id.chatSuggestions);
+        chatSuggestionsScroll = findViewById(R.id.chatSuggestionsScroll);
 
         adapter = new ChatMessageAdapter();
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
@@ -66,6 +76,17 @@ public class ChatbotActivity extends AppCompatActivity {
         recyclerChat.setAdapter(adapter);
         adapter.add(ChatMessage.assistant(
                 "Hi, I’m here to listen. What’s on your mind?"));
+        populateCheckinSuggestions();
+        inputMessage.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (!suggestionsDismissed && s.length() > 0) {
+                    suggestionsDismissed = true;
+                    chatSuggestionsScroll.setVisibility(android.view.View.GONE);
+                }
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
 
         buttonSend.setOnClickListener(v -> {
             HapticHelper.performTactileFeedback(v);
@@ -78,6 +99,45 @@ public class ChatbotActivity extends AppCompatActivity {
             }
             return false;
         });
+    }
+
+    private void populateCheckinSuggestions() {
+        if (chatSuggestions == null) return;
+        String csv = CheckinDatabaseHelper.getInstance(this).getLatestCsvDimensions();
+        int[] values = new int[9];
+        try {
+            String[] parts = csv == null ? new String[0] : csv.split(",");
+            if (parts.length != 9) throw new IllegalArgumentException("missing check-in");
+            for (int i = 0; i < 9; i++) values[i] = Integer.parseInt(parts[i].trim());
+        } catch (Exception ignored) {
+            values = null;
+        }
+        String[] suggestions;
+        if (values == null) {
+            suggestions = new String[]{"Help me unwind", "I need a little motivation", "Help me focus"};
+        } else if (values[1] >= 7 || values[6] >= 7) {
+            suggestions = new String[]{"Help me calm my mind", "Can we take this one step at a time?", "I feel overwhelmed"};
+        } else if (values[0] <= 4) {
+            suggestions = new String[]{"I’ve been feeling low", "Help me find one small bright spot", "Can I talk this through?"};
+        } else if (values[2] <= 4 || values[5] <= 4) {
+            suggestions = new String[]{"I’m low on energy", "Help me get started gently", "What’s one small next step?"};
+        } else if (values[3] <= 4) {
+            suggestions = new String[]{"I’m having trouble focusing", "Help me clear my head", "Help me choose one priority"};
+        } else {
+            suggestions = new String[]{"Help me check in with myself", "I want to keep this good feeling", "What could support me today?"};
+        }
+        for (String suggestion : suggestions) {
+            Chip chip = new Chip(this);
+            chip.setText(suggestion);
+            chip.setCheckable(false);
+            chip.setClickable(true);
+            chip.setOnClickListener(v -> {
+                inputMessage.setText(suggestion);
+                inputMessage.setSelection(suggestion.length());
+                sendMessage();
+            });
+            chatSuggestions.addView(chip);
+        }
     }
 
     private void sendMessage() {

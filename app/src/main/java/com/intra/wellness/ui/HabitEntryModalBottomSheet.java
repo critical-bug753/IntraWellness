@@ -116,6 +116,15 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
         }
         String csvDimensions = csvBuilder.toString();
 
+        // Persist each submitted check-in immediately so chat/call suggestions use the latest entry,
+        // even when the user closes the remedy popup without starting a practice.
+        try {
+            CheckinDatabaseHelper.getInstance(requireContext()).saveCheckin(
+                    csvDimensions, "#10B981", "Daily check-in", "AI Remedy");
+        } catch (Exception e) {
+            Log.w("DailyCheckin", "Could not save local check-in", e);
+        }
+
         // 2. Construct the strict JSON payload
         JSONObject jsonBody = new JSONObject();
         try {
