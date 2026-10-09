@@ -68,6 +68,12 @@
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
 
+        <activity
+            android:name=".ui.OnboardingCautionActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity" />
+
         <!-- Core Experience Activities (Strictly Portrait) -->
         <activity
             android:name=".ui.MainNavigationActivity"

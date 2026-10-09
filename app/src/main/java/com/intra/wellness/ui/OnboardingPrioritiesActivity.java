@@ -117,7 +117,7 @@ public class OnboardingPrioritiesActivity extends AppCompatActivity {
     private void syncProfileToSupabaseAndFinish() {
         String userId = authManager.getUserId();
         if (userId == null) {
-            navigateToDashboard();
+            navigateToCautionPage();
             return;
         }
 
@@ -156,20 +156,18 @@ public class OnboardingPrioritiesActivity extends AppCompatActivity {
         SupabaseConfig.getClient().newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {
-                runOnUiThread(() -> navigateToDashboard());
+                runOnUiThread(() -> navigateToCautionPage());
             }
 
             @Override
             public void onResponse(Call call, Response response) {
-                runOnUiThread(() -> navigateToDashboard());
+                runOnUiThread(() -> navigateToCautionPage());
             }
         });
     }
 
-    private void navigateToDashboard() {
-        Intent intent = new Intent(this, MainNavigationActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+    private void navigateToCautionPage() {
+        Intent intent = new Intent(this, OnboardingCautionActivity.class);
         startActivity(intent);
-        finish();
     }
 }

@@ -105,7 +105,7 @@
                         android:id="@+id/ivIconAnxiety"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_waves"
+                        android:src="@drawable/ic_metric_anxiety"
                         app:tint="@color/intra_primary" />
 
                     <LinearLayout
@@ -167,7 +167,7 @@
                         android:id="@+id/ivIconSleep"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_moon"
+                        android:src="@drawable/ic_metric_sleep"
                         app:tint="@color/intra_primary" />
 
                     <LinearLayout
@@ -229,7 +229,7 @@
                         android:id="@+id/ivIconFocus"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_sparkle"
+                        android:src="@drawable/ic_metric_focus"
                         app:tint="@color/intra_primary" />
 
                     <LinearLayout

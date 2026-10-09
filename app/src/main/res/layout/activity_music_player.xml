@@ -16,28 +16,27 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize">
+            android:layout_height="?attr/actionBarSize"
+            android:paddingHorizontal="12dp">
             <ImageButton
                 android:id="@+id/btnCloseMusicPlayer"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_close" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="serif"
-                android:text="Soundscape Sanctuary"
-                android:textColor="@color/intra_text_headline"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:src="@drawable/ic_close"
+                app:tint="@color/intra_text_headline" />
+            <ImageView
+                android:layout_width="100dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="12dp"
+                android:scaleType="fitStart"
+                android:src="@drawable/img_tunein_logo" />
         </com.google.android.material.appbar.MaterialToolbar>
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingBottom="90dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
@@ -48,33 +47,50 @@
             android:paddingTop="8dp">
 
             <!-- Search Bar Input Box -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilSearchMusic"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:boxBackgroundColor="@color/intra_field_bg"
-                app:boxCornerRadiusBottomEnd="20dp"
-                app:boxCornerRadiusBottomStart="20dp"
-                app:boxCornerRadiusTopEnd="20dp"
-                app:boxCornerRadiusTopStart="20dp"
-                app:boxStrokeColor="@color/intra_primary"
-                app:startIconDrawable="@drawable/ic_search_gentle"
-                app:startIconTint="@color/intra_primary"
-                app:endIconMode="custom"
-                app:endIconDrawable="@drawable/ic_search_gentle"
-                app:endIconTint="@color/intra_primary">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etSearchMusic"
-                    android:layout_width="match_parent"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilSearchMusic"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:hint="Search music • YouTube, then Jamendo"
-                    android:textColor="@color/intra_text_headline"
-                    android:textSize="14sp"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_weight="1"
+                    app:boxBackgroundColor="@color/intra_field_bg"
+                    app:boxCornerRadiusBottomEnd="20dp"
+                    app:boxCornerRadiusBottomStart="20dp"
+                    app:boxCornerRadiusTopEnd="20dp"
+                    app:boxCornerRadiusTopStart="20dp"
+                    app:boxStrokeColor="@color/intra_primary"
+                    app:endIconMode="custom"
+                    app:endIconDrawable="@drawable/ic_search_gentle"
+                    app:endIconTint="@color/intra_primary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etSearchMusic"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Search music • YouTube, then Jamendo"
+                        android:textColor="@color/intra_text_headline"
+                        android:textSize="14sp"
+                        android:maxLines="1"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="wrap_content"
+                    android:layout_height="52dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_btn_primary_gradient"
+                    android:text="Search"
+                    android:textColor="@color/intra_text_white"
+                    app:backgroundTint="@null"
+                    app:cornerRadius="20dp" />
+            </LinearLayout>
 
             <!-- Mood Filter Chips Row -->
             <HorizontalScrollView
@@ -225,11 +241,22 @@
                     </LinearLayout>
 
                     <FrameLayout
-                        android:id="@+id/youtubePlayerContainer"
                         android:layout_width="match_parent"
-                        android:layout_height="200dp"
-                        android:layout_marginTop="16dp"
-                        android:background="@android:color/black" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp">
+
+                        <FrameLayout
+                            android:id="@+id/youtubePlayerContainer"
+                            android:layout_width="1dp"
+                            android:layout_height="1dp"
+                            android:layout_gravity="center"
+                            android:background="@android:color/black" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/intra_surface_light" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -284,7 +311,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:fontFamily="serif"
-                android:text="YouTube results · Jamendo fallback"
+                android:text="YouTube results"
                 android:textColor="@color/intra_text_headline"
                 android:textSize="18sp"
                 android:textStyle="bold" />
