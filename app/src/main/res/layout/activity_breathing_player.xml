@@ -31,7 +31,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="serif"
-                android:text="Conscious Breathwork Sanctuary"
+                android:text="Breathe, Calm, Repeat"
                 android:textColor="@color/intra_text_headline"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -67,7 +67,7 @@
                     android:background="@drawable/bg_pill_chip_active"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
-                    android:text="📦 Box 4-4-4-4"
+                    android:text="Box 4-4-4-4"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -80,7 +80,7 @@
                     android:background="@drawable/bg_pill_chip_inactive"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
-                    android:text="🌙 4-7-8 Sleep"
+                    android:text="4-7-8 Sleep"
                     android:textColor="@color/intra_text_headline"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -93,7 +93,7 @@
                     android:background="@drawable/bg_pill_chip_inactive"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
-                    android:text="🌊 Equal 4-4"
+                    android:text="Equal 4-4"
                     android:textColor="@color/intra_text_headline"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -106,7 +106,7 @@
                     android:background="@drawable/bg_pill_chip_inactive"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
-                    android:text="⚡ Pranayama 4-2-4-2"
+                    android:text="Pranayama 4-2-4-2"
                     android:textColor="@color/intra_text_headline"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -195,13 +195,26 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
-                    android:layout_height="wrap_content"
+                <LinearLayout
                     android:layout_width="wrap_content"
-                    android:text="✨ AI HARMONIC SOUNDSCAPE (ACTIVE ♫)"
-                    android:textColor="@color/intra_primary"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription=""
+                        android:src="@drawable/ic_music_note"
+                        app:tint="@color/intra_primary" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="AI HARMONIC SOUNDSCAPE ACTIVE"
+                        android:textColor="@color/intra_primary"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvSoundscapeTitle"

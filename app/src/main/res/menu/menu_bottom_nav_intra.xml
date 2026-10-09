@@ -1,22 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:id="@+id/nav_sanctuary"
-        android:icon="@drawable/ic_nav_sanctuary"
-        android:title="@string/nav_sanctuary" />
-
-    <item
-        android:id="@+id/nav_practices"
-        android:icon="@drawable/ic_nav_practices"
-        android:title="@string/nav_practices" />
-
-    <item
-        android:id="@+id/nav_patterns"
-        android:icon="@drawable/ic_nav_patterns"
-        android:title="@string/nav_patterns" />
-
-    <item
-        android:id="@+id/nav_profile"
-        android:icon="@drawable/ic_nav_profile"
-        android:title="@string/nav_profile" />
+    <item android:id="@+id/nav_sanctuary" android:icon="@drawable/ic_sun" android:title="@string/nav_home" />
+    <item android:id="@+id/nav_practices" android:icon="@drawable/ic_compass" android:title="@string/nav_practice" />
+    <item android:id="@+id/nav_patterns" android:icon="@drawable/ic_trending_up" android:title="@string/nav_pattern" />
+    <item android:id="@+id/nav_menthra" android:icon="@drawable/ic_nav_menthra" android:title="@string/nav_menthra" />
 </menu>

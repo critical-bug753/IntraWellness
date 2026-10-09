@@ -150,7 +150,7 @@ public class WelcomeAuthActivity extends AppCompatActivity {
     }
 
     private void navigateToHome() {
-        Intent intent = new Intent(this, HomeDashboardActivity.class);
+        Intent intent = new Intent(this, MainNavigationActivity.class);
         startActivity(intent);
         finish();
     }

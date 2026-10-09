@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_brand_name">Intra</string>
-    <string name="nav_sanctuary">Sanctuary</string>
-    <string name="nav_practices">Practices</string>
-    <string name="nav_patterns">Patterns</string>
-    <string name="nav_profile">Profile</string>
-    <string name="cd_search_patterns">Search patterns</string>
-    <string name="cd_profile_avatar">Account profile</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_pattern">Pattern</string>
+    <string name="nav_menthra">Menthra</string>
 </resources>

@@ -28,6 +28,7 @@ public class AuthManager {
     private static final String KEY_USER_ID = "clerk_user_id";
     private static final String KEY_EMAIL = "clerk_user_email";
     private static final String KEY_JWT_TOKEN = "clerk_jwt_token";
+    private static final String KEY_ACCOUNT_CREATED_AT = "account_created_at";
 
     private final SharedPreferences prefs;
     private final Gson gson = new Gson();
@@ -61,6 +62,19 @@ public class AuthManager {
         return prefs != null ? prefs.getString(KEY_EMAIL, "") : "";
     }
 
+    /** Local first-seen date for month history and profile age display. */
+    public long getAccountCreatedAt() {
+        if (prefs == null) return System.currentTimeMillis();
+        String userId = getUserId();
+        String key = userId == null ? KEY_ACCOUNT_CREATED_AT : KEY_ACCOUNT_CREATED_AT + "_" + userId;
+        long createdAt = prefs.getLong(key, 0L);
+        if (createdAt == 0L) {
+            createdAt = System.currentTimeMillis();
+            prefs.edit().putLong(key, createdAt).apply();
+        }
+        return createdAt;
+    }
+
     public String getAccessToken() {
         if (prefs == null) return SupabaseConfig.SUPABASE_ANON_KEY;
         String token = prefs.getString(KEY_JWT_TOKEN, null);
@@ -69,18 +83,20 @@ public class AuthManager {
 
     public void saveSession(String userId, String sessionId, String email, String jwtToken) {
         if (prefs != null) {
-            prefs.edit()
+            SharedPreferences.Editor editor = prefs.edit()
                     .putString(KEY_USER_ID, userId)
                     .putString(KEY_SESSION_ID, sessionId)
                     .putString(KEY_EMAIL, email)
-                    .putString(KEY_JWT_TOKEN, jwtToken != null ? jwtToken : SupabaseConfig.SUPABASE_ANON_KEY)
-                    .apply();
+                    .putString(KEY_JWT_TOKEN, jwtToken != null ? jwtToken : SupabaseConfig.SUPABASE_ANON_KEY);
+            String createdAtKey = userId == null ? KEY_ACCOUNT_CREATED_AT : KEY_ACCOUNT_CREATED_AT + "_" + userId;
+            if (prefs.getLong(createdAtKey, 0L) == 0L) editor.putLong(createdAtKey, System.currentTimeMillis());
+            editor.apply();
         }
     }
 
     public void clearSession() {
         if (prefs != null) {
-            prefs.edit().clear().apply();
+            prefs.edit().remove(KEY_USER_ID).remove(KEY_SESSION_ID).remove(KEY_EMAIL).remove(KEY_JWT_TOKEN).apply();
         }
     }
 

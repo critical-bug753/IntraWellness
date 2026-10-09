@@ -28,14 +28,12 @@ serve(async (req) => {
     }
 
     const metricNames = [
-      "mood",
-      "anxiety",
-      "energy",
-      "focus",
-      "appetite",
-      "motivation",
-      "stress",
-      "creativity",
+      "happiness",
+      "anxiety_tension",
+      "physical_energy",
+      "focus_clarity",
+      "food_nutrition",
+      "sleep",
       "hydration",
     ];
     const metricValues = typeof csv_dimensions === "string"
@@ -50,7 +48,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           error:
-            "csv_dimensions must contain nine whole-number metrics from 1 to 10.",
+            "csv_dimensions must contain seven whole-number metrics from 1 to 10.",
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -63,19 +61,19 @@ serve(async (req) => {
     );
 
     const systemPrompt =
-      `You are Intra's supportive wellness check-in practice planner. Analyze these 1-10 metrics: ${
+      `You are Intra's supportive wellness check-in practice planner. Analyze these seven 1-10 metrics: ${
         JSON.stringify(metrics)
       }.
 
 Available in-app practices (choose only from this catalog):
 - ANXIETY_BREATHE: guided 4-7-8 breathing for elevated anxiety.
-- STRESS_GROUNDING: sensory grounding paired with slow breathing for elevated stress.
-- ENERGY_BOOST: a gentle five-minute micro-task for low energy or motivation.
-- FOCUS_TIMER: a five-minute single-task focus session for low focus.
+- STRESS_GROUNDING: sensory grounding paired with slow breathing for elevated anxiety and tension.
+- ENERGY_BOOST: a gentle five-minute micro-task for low physical energy or poor sleep.
+- FOCUS_TIMER: a five-minute single-task focus session for low focus and clarity.
 - HYDRATION_RITUAL: mindful water-glass logging for low hydration.
-- MOOD_REFLECT: a private reflection for low mood, appetite, or creativity.
+- MOOD_REFLECT: a private reflection for low happiness or difficulty with food and nutrition.
 
-Return a prioritized plan of one to three distinct, relevant practices, not every practice by default. A score of 8-10 in anxiety or stress is an urgent support need; a score of 1-3 in mood, energy, focus, appetite, motivation, creativity, or hydration is a strong support need; scores 4-5 in those dimensions and 6-7 in anxiety/stress may be included when they are among the user's strongest needs. Address the strongest need first (for example, high anxiety before low motivation). Use contiguous priority numbers starting at 1, where 1 is the first and highest priority, and order the array by ascending priority. Combine related low mood/appetite/creativity needs into one MOOD_REFLECT action. If no metric stands out, offer one MOOD_REFLECT action as a gentle check-in.
+Return a prioritized plan of one to three distinct, relevant practices, not every practice by default. A score of 8-10 in anxiety_tension is an urgent support need; a score of 1-3 in happiness, physical_energy, focus_clarity, food_nutrition, sleep, or hydration is a strong support need. Address the strongest need first. Use contiguous priority numbers starting at 1, where 1 is the first and highest priority, and order the array by ascending priority. Combine low happiness and food_nutrition needs into one MOOD_REFLECT action. If no metric stands out, offer one MOOD_REFLECT action as a gentle check-in.
 
 Each practice must have a concise title, identify the metric need it addresses, and give a short, actionable invitation consistent with that in-app activity. Also choose one real, calming or focus-oriented YouTube music video that fits the plan and return its canonical watch URL (https://www.youtube.com/watch?v=VIDEO_ID). Do not invent an ID; use a well-known video only when you are confident the URL is valid. The top-level identified_issue and remedy should summarize the prioritized plan. Do not diagnose, promise a health outcome, or invent practice types. Set color_state to exactly one of flourishing, calm, steady, tender, sleepy.`;
 

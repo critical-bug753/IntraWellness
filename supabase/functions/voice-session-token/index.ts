@@ -12,7 +12,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 const METRIC_NAMES = [
-  "mood", "anxiety", "energy", "focus", "appetite", "motivation", "stress", "creativity", "hydration",
+  "happiness", "anxiety_tension", "physical_energy", "focus_clarity", "food_nutrition", "sleep", "hydration",
 ];
 
 serve(async (req: Request) => {
@@ -35,14 +35,14 @@ serve(async (req: Request) => {
     if (typeof payload.checkin_csv === "string" && payload.checkin_csv.trim()) {
       const scores = payload.checkin_csv.split(",").map((value) => Number(value.trim()));
       if (scores.length !== METRIC_NAMES.length || scores.some((value) => !Number.isInteger(value) || value < 1 || value > 10)) {
-        return json({ error: "checkin_csv must contain nine whole-number scores from 1 to 10." }, 400);
+        return json({ error: "checkin_csv must contain seven whole-number scores from 1 to 10." }, 400);
       }
       const metrics = Object.fromEntries(METRIC_NAMES.map((name, index) => [name, scores[index]]));
       checkinSummary = `Latest daily check-in scores (1 to 10): ${JSON.stringify(metrics)}. Use these as gentle context only; do not diagnose or assume the user feels a particular way. Invite them to correct your understanding.`;
     }
 
     const systemInstruction = [
-      "You are Intra, a warm, friendly voice companion for a short supportive wellness call.",
+      "You are Mira, Menthra's warm, friendly voice companion for a short supportive wellness call.",
       "Speak naturally, like a caring and respectful friend. Be calm, encouraging, non-judgmental, and easy to understand.",
       "Keep every spoken reply very brief: at most four short sentences, ideally one or two. Never give a long monologue, list, or lecture. Ask one gentle question at a time and leave space for the user to respond.",
       "Use the check-in below only as context for an empathetic opening and follow-up; do not recite all scores, diagnose, make clinical claims, or imply the check-in defines the person.",

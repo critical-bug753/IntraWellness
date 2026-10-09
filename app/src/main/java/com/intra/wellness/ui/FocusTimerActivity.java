@@ -39,6 +39,11 @@ public class FocusTimerActivity extends AppCompatActivity {
             title.setText("A gentle energy reset");
             prompt.setText("Choose one tiny action that helps you feel a little more awake.");
             startButton.setText("Start 5-Min Energy Reset");
+        } else {
+            title.setText("5 Minutes Meditate");
+            prompt.setText("Settle into this moment and let your mind find some quiet.");
+            startButton.setText("Start 5 minutes meditation");
+            statusLabel.setText("A QUIET MOMENT");
         }
         ImageButton close = findViewById(R.id.btnClosePractice);
         close.setOnClickListener(v -> { HapticHelper.performTactileFeedback(v); finish(); });

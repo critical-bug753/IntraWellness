@@ -3,8 +3,8 @@
     <!-- Smooth Animated Material 3 Active Pill Indicator behind Icon -->
     <style name="IntraNavActivePill" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/intra_cyan_light</item>
-        <item name="android:width">64dp</item>
-        <item name="android:height">32dp</item>
+        <item name="android:width">88dp</item>
+        <item name="android:height">64dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
     </style>
 
@@ -13,7 +13,7 @@
         <item name="elevation">12dp</item>
         <item name="itemIconTint">@color/selector_intra_nav</item>
         <item name="itemTextColor">@color/selector_intra_nav</item>
-        <item name="itemIconSize">22dp</item>
+        <item name="itemIconSize">26dp</item>
         <item name="itemPaddingTop">8dp</item>
         <item name="itemPaddingBottom">8dp</item>
         <item name="itemTextAppearanceActive">@style/IntraNavText.Active</item>

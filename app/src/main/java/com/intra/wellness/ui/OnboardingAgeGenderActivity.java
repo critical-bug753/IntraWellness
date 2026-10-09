@@ -84,6 +84,11 @@ public class OnboardingAgeGenderActivity extends AppCompatActivity {
         if (btnStep1Continue != null) {
             btnStep1Continue.setOnClickListener(v -> {
                 HapticHelper.performTactileFeedback(v);
+                getSharedPreferences("intra_profile_demographics", MODE_PRIVATE).edit()
+                        .putInt("age_at_registration", age)
+                        .putInt("age_registration_year", java.util.Calendar.getInstance().get(java.util.Calendar.YEAR))
+                        .putString("gender", selectedGender)
+                        .apply();
                 Intent intent = new Intent(this, OnboardingMotivationActivity.class);
                 intent.putExtra("EXTRA_EMAIL", email);
                 intent.putExtra("EXTRA_AGE", age);

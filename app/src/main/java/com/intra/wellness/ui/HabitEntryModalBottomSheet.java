@@ -58,16 +58,15 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
         void onRecommendationReceived(AiRecommendation recommendation);
     }
 
-    private int mood = 8, anxiety = 3, energy = 7, focus = 8, appetite = 7, motivation = 6, stress = 4, creativity = 8, hydration = 6;
+    private int happiness = 8, anxietyTension = 3, physicalEnergy = 7, focusClarity = 8, foodNutrition = 7, sleep = 4, hydration = 6;
     private OnCheckinCompletedListener listener;
     private final Gson gson = new Gson();
     private AuthManager authManager;
 
-    private Slider sliderMood, sliderAnxiety, sliderEnergy, sliderFocus, sliderAppetite, sliderMotivation, sliderStress, sliderCreativity;
-    private TextView tvValMood, tvValAnxiety, tvValEnergy, tvValFocus, tvValAppetite, tvValMotivation, tvValStress, tvValCreativity, tvHydrationDisplay;
+    private Slider sliderHappiness, sliderAnxietyTension, sliderPhysicalEnergy, sliderFocusClarity, sliderFoodNutrition, sliderSleep, sliderHydration;
+    private TextView tvValHappiness, tvValAnxietyTension, tvValPhysicalEnergy, tvValFocusClarity, tvValFoodNutrition, tvValSleep, tvValHydration;
     private MaterialButton btnSaveCheckin;
     private ImageButton btnCloseCheckin;
-    private TextView[] cups;
 
     public void setOnCheckinCompletedListener(OnCheckinCompletedListener listener) {
         this.listener = listener;
@@ -85,7 +84,6 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
         authManager = new AuthManager(requireContext());
         initViews(view);
         setupSliders();
-        setupHydration(view);
 
         if (btnCloseCheckin != null) {
             btnCloseCheckin.setOnClickListener(v -> dismiss());
@@ -99,7 +97,7 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
                 btnSaveCheckin.setEnabled(false);
                 btnSaveCheckin.setText("Analyzing patterns...");
 
-                int[] metricsArray = new int[]{mood, anxiety, energy, focus, appetite, motivation, stress, creativity, hydration};
+                int[] metricsArray = new int[]{happiness, anxietyTension, physicalEnergy, focusClarity, foodNutrition, sleep, hydration};
                 
                 // Execute backend fetch
                 fetchRemedyFromBackend(metricsArray);
@@ -140,7 +138,7 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
 
         // 4. Build the POST request
         Request request = new Request.Builder()
-                .url("https://txihgtzhiovkkrqjziwf.supabase.co/functions/v1/ai-mood-recommender")
+                .url("https://txihgtzhiovkkrqjziwf.supabase.co/functions/v1/ai-happiness-recommender")
                 .addHeader("Authorization", "Bearer " + SupabaseConfig.SUPABASE_ANON_KEY)
                 .addHeader("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
                 .addHeader("Content-Type", "application/json")
@@ -156,7 +154,7 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
                         btnSaveCheckin.setEnabled(true);
-                        btnSaveCheckin.setText("Save Daily Check-in");
+                        btnSaveCheckin.setText("Save my check-in");
                         Toast.makeText(getContext(), "Connection failed", Toast.LENGTH_SHORT).show();
                     });
                 }
@@ -178,7 +176,7 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
                     if (getActivity() != null) {
                         getActivity().runOnUiThread(() -> {
                             btnSaveCheckin.setEnabled(true);
-                            btnSaveCheckin.setText("Save Daily Check-in");
+                            btnSaveCheckin.setText("Save my check-in");
                             Toast.makeText(getContext(), "AI Sync Error " + response.code(), Toast.LENGTH_SHORT).show();
                         });
                     }
@@ -245,7 +243,7 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
                     if (response.getColorState() != null) {
                         IntraAudioPlayer.getInstance().playMood(Mood.fromString(response.getColorState()));
                     }
-                    saveFinalDataSilently(mood + "," + anxiety + "," + energy + "," + focus + "," + appetite + "," + motivation + "," + stress + "," + creativity + "," + hydration, response);
+                    saveFinalDataSilently(happiness + "," + anxietyTension + "," + physicalEnergy + "," + focusClarity + "," + foodNutrition + "," + sleep + "," + hydration, response);
                     routeToPractice(action.getPracticeType());
                     dismiss();
                 });
@@ -302,7 +300,7 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
 
     private void saveFinalDataSilently(String csv, RemedyResponse response) {
         String userId = authManager.getUserId() != null ? authManager.getUserId() : "user_" + System.currentTimeMillis();
-        String color = (response != null && response.getColorState() != null) ? "#2E8B57" : "#10B981";
+        String color = colorForState(response != null ? response.getColorState() : null);
         String issue = (response != null) ? response.getIdentifiedIssue() : "Daily Check-in";
 
         try { CheckinDatabaseHelper.getInstance(requireContext()).saveCheckin(csv, color, issue, "AI Remedy"); } catch (Exception ignored) {}
@@ -322,67 +320,60 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void initViews(View view) {
-        sliderMood = view.findViewById(R.id.sliderMood);
-        sliderAnxiety = view.findViewById(R.id.sliderAnxiety);
-        sliderEnergy = view.findViewById(R.id.sliderEnergy);
-        sliderFocus = view.findViewById(R.id.sliderFocus);
-        sliderAppetite = view.findViewById(R.id.sliderAppetite);
-        sliderMotivation = view.findViewById(R.id.sliderMotivation);
-        sliderStress = view.findViewById(R.id.sliderStress);
-        sliderCreativity = view.findViewById(R.id.sliderCreativity);
-        tvValMood = view.findViewById(R.id.tvValMood);
-        tvValAnxiety = view.findViewById(R.id.tvValAnxiety);
-        tvValEnergy = view.findViewById(R.id.tvValEnergy);
-        tvValFocus = view.findViewById(R.id.tvValFocus);
-        tvValAppetite = view.findViewById(R.id.tvValAppetite);
-        tvValMotivation = view.findViewById(R.id.tvValMotivation);
-        tvValStress = view.findViewById(R.id.tvValStress);
-        tvValCreativity = view.findViewById(R.id.tvValCreativity);
-        tvHydrationDisplay = view.findViewById(R.id.tvHydrationDisplay);
+        sliderHappiness = view.findViewById(R.id.sliderHappiness);
+        sliderAnxietyTension = view.findViewById(R.id.sliderAnxietyTension);
+        sliderPhysicalEnergy = view.findViewById(R.id.sliderPhysicalEnergy);
+        sliderFocusClarity = view.findViewById(R.id.sliderFocusClarity);
+        sliderFoodNutrition = view.findViewById(R.id.sliderFoodNutrition);
+        sliderSleep = view.findViewById(R.id.sliderSleep);
+        sliderHydration = view.findViewById(R.id.sliderHydration);
+        tvValHappiness = view.findViewById(R.id.tvValHappiness);
+        tvValAnxietyTension = view.findViewById(R.id.tvValAnxietyTension);
+        tvValPhysicalEnergy = view.findViewById(R.id.tvValPhysicalEnergy);
+        tvValFocusClarity = view.findViewById(R.id.tvValFocusClarity);
+        tvValFoodNutrition = view.findViewById(R.id.tvValFoodNutrition);
+        tvValSleep = view.findViewById(R.id.tvValSleep);
+        tvValHydration = view.findViewById(R.id.tvValHydration);
         btnSaveCheckin = view.findViewById(R.id.btnSaveCheckin);
+        if (btnSaveCheckin != null) btnSaveCheckin.setText("Save my check-in");
         btnCloseCheckin = view.findViewById(R.id.btnCloseCheckin);
     }
 
+    private String colorForState(String state) {
+        if (state == null) return "#288F82";
+        switch (state.toLowerCase(java.util.Locale.US)) {
+            case "flourishing": return "#4CBFA8";
+            case "calm": return "#238E82";
+            case "steady": return "#83A98D";
+            case "tender": return "#76AFC0";
+            case "sleepy": return "#858AB5";
+            default: return "#288F82";
+        }
+    }
+
     private void setupSliders() {
-        bindIntSlider(sliderMood, tvValMood, val -> mood = val);
-        bindIntSlider(sliderAnxiety, tvValAnxiety, val -> anxiety = val);
-        bindIntSlider(sliderEnergy, tvValEnergy, val -> energy = val);
-        bindIntSlider(sliderFocus, tvValFocus, val -> focus = val);
-        bindIntSlider(sliderAppetite, tvValAppetite, val -> appetite = val);
-        bindIntSlider(sliderMotivation, tvValMotivation, val -> motivation = val);
-        bindIntSlider(sliderStress, tvValStress, val -> stress = val);
-        bindIntSlider(sliderCreativity, tvValCreativity, val -> creativity = val);
+        bindIntSlider(sliderHappiness, tvValHappiness, val -> happiness = val);
+        bindIntSlider(sliderAnxietyTension, tvValAnxietyTension, val -> anxietyTension = val);
+        bindIntSlider(sliderPhysicalEnergy, tvValPhysicalEnergy, val -> physicalEnergy = val);
+        bindIntSlider(sliderFocusClarity, tvValFocusClarity, val -> focusClarity = val);
+        bindIntSlider(sliderFoodNutrition, tvValFoodNutrition, val -> foodNutrition = val);
+        bindIntSlider(sliderSleep, tvValSleep, val -> sleep = val);
+        bindIntSlider(sliderHydration, tvValHydration, val -> hydration = val);
     }
 
     private void bindIntSlider(Slider slider, TextView tv, OnIntValueChange callback) {
         if (slider == null) return;
         slider.setStepSize(1.0f);
+        final int[] lastHapticValue = {Math.round(slider.getValue())};
         slider.addOnChangeListener((s, value, fromUser) -> {
             int intVal = Math.round(value);
             if (tv != null) tv.setText(intVal + " / 10");
+            if (fromUser && intVal != lastHapticValue[0]) HapticHelper.performSubtleFeedback(s);
+            lastHapticValue[0] = intVal;
             callback.onChange(intVal);
         });
     }
 
     private interface OnIntValueChange { void onChange(int value); }
 
-    private void setupHydration(View view) {
-        cups = new TextView[]{view.findViewById(R.id.cup1), view.findViewById(R.id.cup2), view.findViewById(R.id.cup3), view.findViewById(R.id.cup4), view.findViewById(R.id.cup5), view.findViewById(R.id.cup6), view.findViewById(R.id.cup7), view.findViewById(R.id.cup8)};
-        updateHydrationUI();
-        for (int i = 0; i < cups.length; i++) {
-            final int index = i + 1;
-            if (cups[i] != null) {
-                cups[i].setOnClickListener(v -> {
-                    HapticHelper.performTactileFeedback(v);
-                    hydration = index;
-                    updateHydrationUI();
-                });
-            }
-        }
-    }
-
-    private void updateHydrationUI() {
-        if (tvHydrationDisplay != null) tvHydrationDisplay.setText(hydration + " / 8 cups");
-        for (int i = 0; i < cups.length; i++) if (cups[i] != null) cups[i].setText(i < hydration ? "💧" : "⚪");
-    }
 }

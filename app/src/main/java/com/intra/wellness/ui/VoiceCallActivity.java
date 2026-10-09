@@ -28,6 +28,7 @@ import com.intra.wellness.R;
 import com.intra.wellness.auth.AuthManager;
 import com.intra.wellness.data.CheckinDatabaseHelper;
 import com.intra.wellness.network.SupabaseConfig;
+import com.intra.wellness.utils.HapticHelper;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -96,13 +97,13 @@ public class VoiceCallActivity extends AppCompatActivity {
         status = findViewById(R.id.tvCallStatus);
         caption = findViewById(R.id.tvCallCaption);
         android.view.View halo = findViewById(R.id.callAvatarHalo);
-        haloPulse = ObjectAnimator.ofFloat(halo, "scaleX", 0.96f, 1.04f);
-        haloPulse.setDuration(1700);
+        haloPulse = ObjectAnimator.ofFloat(halo, "scaleX", 0.90f, 1.12f);
+        haloPulse.setDuration(1250);
         haloPulse.setRepeatMode(ValueAnimator.REVERSE);
         haloPulse.setRepeatCount(ValueAnimator.INFINITE);
         haloPulse.start();
-        haloPulseY = ObjectAnimator.ofFloat(halo, "scaleY", 0.96f, 1.04f);
-        haloPulseY.setDuration(1700);
+        haloPulseY = ObjectAnimator.ofFloat(halo, "scaleY", 0.90f, 1.12f);
+        haloPulseY.setDuration(1250);
         haloPulseY.setRepeatMode(ValueAnimator.REVERSE);
         haloPulseY.setRepeatCount(ValueAnimator.INFINITE);
         haloPulseY.start();
@@ -111,10 +112,10 @@ public class VoiceCallActivity extends AppCompatActivity {
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
 
         androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbarVoiceCall);
-        toolbar.setNavigationOnClickListener(v -> endCall(true));
-        findViewById(R.id.btnCallEnd).setOnClickListener(v -> endCall(true));
-        muteButton.setOnClickListener(v -> toggleMute());
-        speakerButton.setOnClickListener(v -> toggleSpeaker());
+        toolbar.setNavigationOnClickListener(v -> { HapticHelper.performTactileFeedback(v); endCall(true); });
+        findViewById(R.id.btnCallEnd).setOnClickListener(v -> { HapticHelper.performTactileFeedback(v); endCall(true); });
+        muteButton.setOnClickListener(v -> { HapticHelper.performTactileFeedback(v); toggleMute(); });
+        speakerButton.setOnClickListener(v -> { HapticHelper.performTactileFeedback(v); toggleSpeaker(); });
         // Keep proximity behavior active from the moment the call screen opens, including
         // while the secure token and Live WebSocket are still connecting.
         applyCallAudioRoute();
@@ -122,8 +123,8 @@ public class VoiceCallActivity extends AppCompatActivity {
         String latest = CheckinDatabaseHelper.getInstance(this).getLatestCsvDimensions();
         TextView context = findViewById(R.id.tvCallCheckinContext);
         context.setText(latest == null
-                ? "No daily check-in yet. Intra will listen and learn from what you share now."
-                : "Intra will gently keep your latest daily check-in in mind.");
+                ? "No daily check-in yet. Mira will listen and learn from what you share now."
+                : "Mira will gently keep your latest daily check-in in mind.");
         beginWithPermission();
     }
 
@@ -141,7 +142,7 @@ public class VoiceCallActivity extends AppCompatActivity {
         if (requestCode == REQUEST_MIC) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) requestSessionToken();
             else {
-                Toast.makeText(this, "Microphone access is needed to speak with Intra.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Microphone access is needed to speak with Mira.", Toast.LENGTH_LONG).show();
                 endCall(true);
             }
         }
@@ -400,7 +401,25 @@ public class VoiceCallActivity extends AppCompatActivity {
     }
 
     private void applyCallAudioRoute() {
-        if (audioManager != null) audioManager.setSpeakerphoneOn(speakerEnabled);
+        if (audioManager != null) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                if (speakerEnabled) {
+                    boolean routedToSpeaker = false;
+                    for (android.media.AudioDeviceInfo device : audioManager.getAvailableCommunicationDevices()) {
+                        if (device.getType() == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) {
+                            routedToSpeaker = audioManager.setCommunicationDevice(device);
+                            break;
+                        }
+                    }
+                    if (!routedToSpeaker) audioManager.setSpeakerphoneOn(true);
+                } else {
+                    audioManager.clearCommunicationDevice();
+                    audioManager.setSpeakerphoneOn(false);
+                }
+            } else {
+                audioManager.setSpeakerphoneOn(speakerEnabled);
+            }
+        }
         if (speakerEnabled) {
             if (proximityWakeLock != null && proximityWakeLock.isHeld()) proximityWakeLock.release();
             getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -447,6 +466,7 @@ public class VoiceCallActivity extends AppCompatActivity {
         try { if (player != null) { player.pause(); player.flush(); player.stop(); player.release(); } } catch (Exception ignored) {}
         player = null;
         if (audioManager != null) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) audioManager.clearCommunicationDevice();
             audioManager.setSpeakerphoneOn(false);
             audioManager.setMode(AudioManager.MODE_NORMAL);
         }

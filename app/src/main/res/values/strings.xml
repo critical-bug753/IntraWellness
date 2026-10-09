@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">Intra</string>
+    <string name="app_brand_name">Intra wellness</string>
+    <string name="cd_search_patterns">Search wellness content</string>
+    <string name="cd_profile_avatar">Open profile</string>
     <string name="tagline">Your Inner Journey</string>
     <string name="safe_encrypted">SAFE &amp; ENCRYPTED</string>
     <string name="privacy_statement">We honor your quiet space. Your personal reflections remain private and protected.</string>

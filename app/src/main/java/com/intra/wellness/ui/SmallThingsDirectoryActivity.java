@@ -3,21 +3,30 @@ package com.intra.wellness.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.intra.wellness.R;
 import com.intra.wellness.utils.HapticHelper;
 import com.intra.wellness.utils.NavigationHelper;
+import com.intra.wellness.utils.ProfileHelper;
 
 public class SmallThingsDirectoryActivity extends AppCompatActivity {
+    private ImageView profileAvatar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_practices);
 
-        View cardMusic = findViewById(R.id.cardPracticeMusic);
+        profileAvatar = findViewById(R.id.ivHeaderProfileAvatar);
+        ProfileHelper.loadAvatar(this, profileAvatar);
+        if (profileAvatar != null) profileAvatar.setOnClickListener(v -> {
+            HapticHelper.performTactileFeedback(v);
+            startActivity(new Intent(this, ProfileDetailsActivity.class));
+        });
+
         View cardChatGuide = findViewById(R.id.cardPracticeChatGuide);
         View cardWalk = findViewById(R.id.cardPracticeWalk);
         View cardBreathe = findViewById(R.id.cardPracticeBreathe);
@@ -34,14 +43,6 @@ public class SmallThingsDirectoryActivity extends AppCompatActivity {
             cardAlarm.setOnClickListener(v -> {
                 HapticHelper.performTactileFeedback(v);
                 NavigationHelper.openBottomUp(this, new Intent(this, AlarmActivity.class));
-            });
-        }
-
-        if (cardMusic != null) {
-            cardMusic.setOnClickListener(v -> {
-                HapticHelper.performTactileFeedback(v);
-                Intent intent = new Intent(this, SpotifyHubActivity.class);
-                NavigationHelper.openBottomUp(this, intent);
             });
         }
 
@@ -68,16 +69,11 @@ public class SmallThingsDirectoryActivity extends AppCompatActivity {
             });
         }
 
-        bindPractice(R.id.cardPracticeAnxiety, BreathingPracticeActivity.class, "ANXIETY_BREATHE");
-        bindPractice(R.id.cardPracticeGrounding, BreathingPracticeActivity.class, "STRESS_GROUNDING");
-        bindPractice(R.id.cardPracticeEnergy, FocusTimerActivity.class, "ENERGY_BOOST");
         bindPractice(R.id.cardPracticeFocus, FocusTimerActivity.class, "FOCUS_TIMER");
-        bindPractice(R.id.cardPracticeHydration, HydrationRitualActivity.class, "HYDRATION_RITUAL");
-        bindPractice(R.id.cardPracticeReflect, GeneralVibeHubActivity.class, "MOOD_REFLECT");
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNavIntra);
         if (bottomNav != null) {
-            bottomNav.setSelectedItemId(R.id.nav_practices);
+            NavigationHelper.initializeBottomNavigation(this, bottomNav, NavigationHelper.TAB_PRACTICES);
             bottomNav.setOnItemSelectedListener(item -> {
                 HapticHelper.performTactileFeedback(bottomNav);
                 int itemId = item.getItemId();
@@ -89,8 +85,8 @@ public class SmallThingsDirectoryActivity extends AppCompatActivity {
                 } else if (itemId == R.id.nav_patterns) {
                     NavigationHelper.navigateTab(this, MyPatternsActivity.class, NavigationHelper.TAB_PRACTICES, NavigationHelper.TAB_PATTERNS);
                     return true;
-                } else if (itemId == R.id.nav_profile) {
-                    NavigationHelper.navigateTab(this, ProfileDetailsActivity.class, NavigationHelper.TAB_PRACTICES, NavigationHelper.TAB_PROFILE);
+                } else if (itemId == R.id.nav_menthra) {
+                    NavigationHelper.navigateTab(this, ChatbotActivity.class, NavigationHelper.TAB_PRACTICES, NavigationHelper.TAB_MENTHRA);
                     return true;
                 }
                 return false;
@@ -107,5 +103,15 @@ public class SmallThingsDirectoryActivity extends AppCompatActivity {
             intent.putExtra("practice_type", practiceType);
             NavigationHelper.openBottomUp(this, intent);
         });
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        ProfileHelper.loadAvatar(this, profileAvatar);
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (NavigationHelper.handleTabSwipe(this, event, NavigationHelper.TAB_PRACTICES)) return true;
+        return super.dispatchTouchEvent(event);
     }
 }

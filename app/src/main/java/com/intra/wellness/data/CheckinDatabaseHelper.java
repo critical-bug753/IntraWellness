@@ -135,6 +135,24 @@ public class CheckinDatabaseHelper extends SQLiteOpenHelper {
         return result;
     }
 
+    public Map<String, String> getCheckinColorsByMonth(int year, int zeroBasedMonth) {
+        Map<String, String> result = new HashMap<>();
+        if (zeroBasedMonth < 0 || zeroBasedMonth > 11) return result;
+        String startDate = String.format(Locale.US, "%04d-%02d-01", year, zeroBasedMonth + 1);
+        java.util.Calendar end = java.util.Calendar.getInstance();
+        end.clear();
+        end.set(year, zeroBasedMonth, 1);
+        String endDate = String.format(Locale.US, "%04d-%02d-%02d", year, zeroBasedMonth + 1,
+                end.getActualMaximum(java.util.Calendar.DAY_OF_MONTH));
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT " + COL_DATE + ", " + COL_COLOR_HEX + " FROM " + TABLE_CHECKINS
+                        + " WHERE " + COL_DATE + " >= ? AND " + COL_DATE + " <= ? ORDER BY " + COL_DATE + " ASC",
+                new String[]{startDate, endDate});
+        while (cursor.moveToNext()) result.put(cursor.getString(0), cursor.getString(1));
+        cursor.close();
+        return result;
+    }
+
     public String getLatestSongTitle() {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT " + COL_SONG_TITLE + " FROM " + TABLE_CHECKINS + " ORDER BY " + COL_TIMESTAMP + " DESC LIMIT 1", null);

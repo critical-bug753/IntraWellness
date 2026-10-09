@@ -5,19 +5,17 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.Toast;
+import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
 import com.intra.wellness.R;
 import com.intra.wellness.auth.AuthManager;
 import com.intra.wellness.utils.HapticHelper;
-import com.intra.wellness.utils.NavigationHelper;
 import com.intra.wellness.utils.ProfileHelper;
 
 public class ProfileDetailsActivity extends AppCompatActivity {
@@ -25,13 +23,11 @@ public class ProfileDetailsActivity extends AppCompatActivity {
     private AuthManager authManager;
 
     private ShapeableImageView ivAccountAvatar;
-    private ImageView ivHeaderAvatar;
     private ImageButton btnCameraUpload;
     private EditText etProfileName;
     private EditText etProfileEmail;
     private MaterialButton btnSaveProfile;
     private MaterialButton btnLogout;
-    private BottomNavigationView bottomNavIntra;
 
     private final ActivityResultLauncher<String> pickImageLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -41,7 +37,6 @@ public class ProfileDetailsActivity extends AppCompatActivity {
                     );
                     if (success) {
                         ProfileHelper.loadAvatar(this, ivAccountAvatar);
-                        ProfileHelper.loadAvatar(this, ivHeaderAvatar);
                         Toast.makeText(this, "Profile picture saved to device & Supabase!", Toast.LENGTH_SHORT).show();
                     } else {
                         Toast.makeText(this, "Failed to update profile picture", Toast.LENGTH_SHORT).show();
@@ -57,13 +52,13 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         authManager = new AuthManager(this);
 
         ivAccountAvatar = findViewById(R.id.ivAccountAvatar);
-        ivHeaderAvatar = findViewById(R.id.ivHeaderProfileAvatar);
+        androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbarProfileDetails);
+        toolbar.setNavigationOnClickListener(v -> { HapticHelper.performTactileFeedback(v); finish(); });
         btnCameraUpload = findViewById(R.id.btnCameraUpload);
         etProfileName = findViewById(R.id.etProfileName);
         etProfileEmail = findViewById(R.id.etProfileEmail);
         btnSaveProfile = findViewById(R.id.btnSaveProfile);
         btnLogout = findViewById(R.id.btnLogout);
-        bottomNavIntra = findViewById(R.id.bottomNavIntra);
 
         loadProfileData();
 
@@ -92,26 +87,6 @@ public class ProfileDetailsActivity extends AppCompatActivity {
             });
         }
 
-        if (bottomNavIntra != null) {
-            bottomNavIntra.setSelectedItemId(R.id.nav_profile);
-            bottomNavIntra.setOnItemSelectedListener(item -> {
-                HapticHelper.performTactileFeedback(bottomNavIntra);
-                int itemId = item.getItemId();
-                if (itemId == R.id.nav_sanctuary) {
-                    NavigationHelper.navigateTab(this, HomeDashboardActivity.class, NavigationHelper.TAB_PROFILE, NavigationHelper.TAB_SANCTUARY);
-                    return true;
-                } else if (itemId == R.id.nav_practices) {
-                    NavigationHelper.navigateTab(this, SmallThingsDirectoryActivity.class, NavigationHelper.TAB_PROFILE, NavigationHelper.TAB_PRACTICES);
-                    return true;
-                } else if (itemId == R.id.nav_patterns) {
-                    NavigationHelper.navigateTab(this, MyPatternsActivity.class, NavigationHelper.TAB_PROFILE, NavigationHelper.TAB_PATTERNS);
-                    return true;
-                } else if (itemId == R.id.nav_profile) {
-                    return true;
-                }
-                return false;
-            });
-        }
     }
 
     private void loadProfileData() {
@@ -128,7 +103,22 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         }
 
         ProfileHelper.loadAvatar(this, ivAccountAvatar);
-        ProfileHelper.loadAvatar(this, ivHeaderAvatar);
+        android.content.SharedPreferences demographics = getSharedPreferences("intra_profile_demographics", MODE_PRIVATE);
+        TextView gender = findViewById(R.id.tvProfileGender);
+        TextView age = findViewById(R.id.tvProfileAge);
+        if (gender != null) gender.setText(demographics.getString("gender", "Not set"));
+        if (age != null) {
+            int baseAge = demographics.getInt("age_at_registration", -1);
+            int baseYear = demographics.getInt("age_registration_year", -1);
+            int currentAge = baseAge < 0 ? -1 : Math.min(120, baseAge + Math.max(0, java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - baseYear));
+            age.setText(currentAge < 0 ? "Not set" : currentAge + " years");
+        }
+        TextView username = findViewById(R.id.tvProfileUsername);
+        if (username != null) {
+            String name = ProfileHelper.getUserName(this);
+            String handle = name == null ? "" : name.trim().toLowerCase(java.util.Locale.US).replaceAll("[^a-z0-9]+", ".").replaceAll("^\\.|\\.$", "");
+            username.setText(handle.isEmpty() ? "@intra.member" : "@" + handle);
+        }
     }
 
     private void saveProfileData() {
@@ -141,6 +131,5 @@ public class ProfileDetailsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         ProfileHelper.loadAvatar(this, ivAccountAvatar);
-        ProfileHelper.loadAvatar(this, ivHeaderAvatar);
     }
 }

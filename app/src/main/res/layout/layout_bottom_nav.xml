@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottom_nav"
+    android:layout_width="match_parent"
+    android:layout_height="72dp"
+    android:background="@color/intra_bottom_nav_bg"
+    android:elevation="12dp">
+
+    <View
+        android:id="@+id/navActiveIndicator"
+        android:layout_width="88dp"
+        android:layout_height="64dp"
+        android:layout_gravity="start|center_vertical"
+        android:background="@drawable/bg_nav_active_indicator"
+        android:importantForAccessibility="no"
+        android:visibility="invisible" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavIntra"
+        style="@style/IntraBottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        app:menu="@menu/menu_bottom_nav_intra" />
+</FrameLayout>

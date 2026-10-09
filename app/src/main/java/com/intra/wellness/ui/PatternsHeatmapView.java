@@ -16,147 +16,73 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+/** One month of check-in history, drawn with consistent 20dp tiles. */
 public class PatternsHeatmapView extends View {
+    private final Paint tile = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint empty = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Map<String, String> colors = new HashMap<>();
+    private int year;
+    private int month;
+    private float cell;
+    private float gap;
+    private float header;
+    private final String[] weekdays = {"S", "M", "T", "W", "T", "F", "S"};
 
-    private Map<String, String> dateToColorMap = new HashMap<>();
-    private int currentYear;
-
-    private Paint paintTextMonth;
-    private Paint paintTextDayHeader;
-    private Paint paintEmpty;
-    private Paint paintDynamic;
-
-    private float cellSize = 38f;
-    private float cellMargin = 8f;
-    private float monthHeaderHeight = 44f;
-    private float monthSpacing = 32f;
-    private float dayHeaderHeight = 24f;
-
-    private final String[] monthNames = new String[]{
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
-    };
-
-    private final String[] dayHeaders = new String[]{"S", "M", "T", "W", "T", "F", "S"};
-
-    public PatternsHeatmapView(Context context) {
-        super(context);
-        init();
-    }
-
-    public PatternsHeatmapView(Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
-        init();
-    }
+    public PatternsHeatmapView(Context context) { super(context); init(); }
+    public PatternsHeatmapView(Context context, @Nullable AttributeSet attrs) { super(context, attrs); init(); }
 
     private void init() {
-        currentYear = Calendar.getInstance().get(Calendar.YEAR);
-
-        paintTextMonth = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paintTextMonth.setColor(0xFF0D54C8);
-        paintTextMonth.setTextSize(34f);
-        paintTextMonth.setFakeBoldText(true);
-
-        paintTextDayHeader = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paintTextDayHeader.setColor(0xFF8A9AA8);
-        paintTextDayHeader.setTextSize(22f);
-        paintTextDayHeader.setTextAlign(Paint.Align.CENTER);
-
-        paintEmpty = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paintEmpty.setColor(0xFFF1F4F3);
-
-        paintDynamic = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float density = getResources().getDisplayMetrics().density;
+        cell = 20f * density;
+        gap = 7f * density;
+        header = 30f * density;
+        empty.setColor(0xFF223C4A);
+        label.setColor(0xFF9DB2BC);
+        label.setTextSize(11f * density);
+        label.setTextAlign(Paint.Align.CENTER);
     }
 
-    public void setData(Map<String, String> data, int year) {
-        if (data != null) {
-            this.dateToColorMap = data;
-        } else {
-            this.dateToColorMap = new HashMap<>();
-        }
-        this.currentYear = year;
+    public void setData(Map<String, String> data, int selectedYear, int selectedMonth) {
+        colors = data == null ? new HashMap<>() : new HashMap<>(data);
+        year = selectedYear;
+        month = selectedMonth;
         requestLayout();
         invalidate();
     }
 
-    @Override
-    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        int width = MeasureSpec.getSize(widthMeasureSpec);
-        if (width <= 0) width = 800;
-
-        float availableWidth = width - getPaddingLeft() - getPaddingRight();
-        cellSize = (availableWidth - (6 * cellMargin)) / 7f;
-
-        float totalHeight = getPaddingTop() + getPaddingBottom();
-        Calendar cal = Calendar.getInstance();
-
-        for (int m = 0; m < 12; m++) {
-            cal.set(currentYear, m, 1);
-            int daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
-            int startDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1; // 0..6
-            int numRows = (int) Math.ceil((daysInMonth + startDayOfWeek) / 7.0);
-
-            totalHeight += monthHeaderHeight + dayHeaderHeight + (numRows * (cellSize + cellMargin)) + monthSpacing;
-        }
-
-        setMeasuredDimension(width, (int) totalHeight);
+    @Override protected void onMeasure(int widthSpec, int heightSpec) {
+        int width = MeasureSpec.getSize(widthSpec);
+        float size = cell * 7f + gap * 6f + getPaddingLeft() + getPaddingRight();
+        if (width == 0) width = (int) size;
+        int height = (int) (getPaddingTop() + header + gap + 6 * cell + 5 * gap + getPaddingBottom());
+        setMeasuredDimension(width, height);
     }
 
-    @Override
-    protected void onDraw(Canvas canvas) {
+    @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-
-        float currentY = getPaddingTop();
-        float startX = getPaddingLeft();
-        RectF cellRect = new RectF();
-        Calendar cal = Calendar.getInstance();
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-
-        for (int m = 0; m < 12; m++) {
-            // Month Title
-            canvas.drawText(monthNames[m] + " " + currentYear, startX, currentY + 30f, paintTextMonth);
-            currentY += monthHeaderHeight;
-
-            // S M T W T F S Day Headers
-            for (int d = 0; d < 7; d++) {
-                float cellCenterX = startX + (d * (cellSize + cellMargin)) + (cellSize / 2f);
-                canvas.drawText(dayHeaders[d], cellCenterX, currentY + 16f, paintTextDayHeader);
+        float density = getResources().getDisplayMetrics().density;
+        float left = getPaddingLeft() + Math.max(0f, (getWidth() - getPaddingLeft() - getPaddingRight() - (7 * cell + 6 * gap)) / 2f);
+        float y = getPaddingTop();
+        for (int col = 0; col < 7; col++) canvas.drawText(weekdays[col], left + col * (cell + gap) + cell / 2f, y + 12f * density, label);
+        Calendar date = Calendar.getInstance();
+        date.set(year, month, 1);
+        int first = date.get(Calendar.DAY_OF_WEEK) - 1;
+        int days = date.getActualMaximum(Calendar.DAY_OF_MONTH);
+        RectF rect = new RectF();
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        for (int day = 1; day <= days; day++) {
+            date.set(year, month, day);
+            int position = first + day - 1;
+            float x = left + (position % 7) * (cell + gap);
+            float top = y + header + (position / 7) * (cell + gap);
+            String value = colors.get(format.format(date.getTime()));
+            Paint p = empty;
+            if (value != null) {
+                try { tile.setColor(Color.parseColor(value)); p = tile; } catch (IllegalArgumentException ignored) { p = empty; }
             }
-            currentY += dayHeaderHeight;
-
-            // Month Grid
-            cal.set(currentYear, m, 1);
-            int daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
-            int startDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1;
-
-            for (int day = 1; day <= daysInMonth; day++) {
-                int index = (day - 1) + startDayOfWeek;
-                int col = index % 7;
-                int row = index / 7;
-
-                float x = startX + (col * (cellSize + cellMargin));
-                float y = currentY + (row * (cellSize + cellMargin));
-
-                cal.set(currentYear, m, day);
-                String dateStr = sdf.format(cal.getTime());
-                String colorHex = dateToColorMap.get(dateStr);
-
-                Paint p = paintEmpty;
-                if (colorHex != null && !colorHex.isEmpty()) {
-                    try {
-                        paintDynamic.setColor(Color.parseColor(colorHex));
-                        p = paintDynamic;
-                    } catch (Exception ignored) {
-                        p = paintEmpty;
-                    }
-                }
-
-                cellRect.set(x, y, x + cellSize, y + cellSize);
-                canvas.drawRoundRect(cellRect, 8f, 8f, p);
-            }
-
-            int totalRows = (int) Math.ceil((daysInMonth + startDayOfWeek) / 7.0);
-            currentY += (totalRows * (cellSize + cellMargin)) + monthSpacing;
+            rect.set(x, top, x + cell, top + cell);
+            canvas.drawRoundRect(rect, 5f * density, 5f * density, p);
         }
     }
 }

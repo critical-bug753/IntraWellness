@@ -1,118 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/intra_surface_light"
-    android:padding="24dp">
-
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbarAlarm"
-        android:layout_width="0dp"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/intra_surface_light"
-        android:title="Alarm"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:titleTextColor="@color/intra_text_headline"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/tvAlarmTime"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="58dp"
-        android:fontFamily="sans"
-        android:text="08:00"
-        android:textColor="@color/intra_primary"
-        android:textSize="56sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbarAlarm" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnChooseAlarmTime"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Choose time"
-        app:cornerRadius="20dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvAlarmTime" />
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilAlarmLabel"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="34dp"
-        android:hint="Alarm label"
-        app:boxBackgroundColor="@color/intra_field_bg"
-        app:boxCornerRadiusBottomEnd="16dp"
-        app:boxCornerRadiusBottomStart="16dp"
-        app:boxCornerRadiusTopEnd="16dp"
-        app:boxCornerRadiusTopStart="16dp"
-        app:boxStrokeColor="@color/intra_primary"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnChooseAlarmTime">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etAlarmLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textCapSentences"
-            android:maxLength="40"
-            android:textColor="@color/intra_text_headline" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/switchRepeatDaily"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        android:text="Repeat every day"
-        android:textColor="@color/intra_text_headline"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tilAlarmLabel" />
-
-    <TextView
-        android:id="@+id/tvAlarmStatus"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
-        android:gravity="center"
-        android:text="No alarm set"
-        android:textColor="@color/intra_text_body"
-        android:textSize="14sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/switchRepeatDaily" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSaveAlarm"
-        android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:text="Set alarm"
-        android:textSize="16sp"
-        app:backgroundTint="@color/intra_primary"
-        app:cornerRadius="18dp"
-        app:layout_constraintBottom_toTopOf="@id/btnCancelAlarm"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginBottom="12dp" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnCancelAlarm"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="0dp"
-        android:layout_height="52dp"
-        android:text="Cancel alarm"
-        android:textColor="@color/intra_text_headline"
-        app:cornerRadius="18dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/intra_surface_light" android:fitsSystemWindows="true">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbarAlarm" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:background="@color/intra_surface_light" android:title="Gentle alarms" app:navigationIcon="@drawable/ic_arrow_back" app:titleTextColor="@color/intra_text_headline" />
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="24dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="8dp">
+            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/intra_card_bg" app:cardCornerRadius="28dp" app:strokeColor="@color/intra_stroke_accent" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_glass_card_highlight">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MAKE SPACE FOR A PAUSE" android:textColor="@color/intra_primary" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
+                    <TextView android:id="@+id/tvAlarmTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:text="08:00" android:textColor="@color/intra_text_headline" android:textSize="58sp" android:textStyle="bold" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnChooseAlarmTime" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_gravity="center_horizontal" android:text="Choose a time" android:textAllCaps="false" app:cornerRadius="22dp" app:icon="@drawable/ic_hourglass" app:iconTint="@color/intra_primary" />
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilAlarmLabel" style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="Alarm label" app:boxBackgroundColor="@color/intra_field_bg" app:boxCornerRadiusBottomEnd="16dp" app:boxCornerRadiusBottomStart="16dp" app:boxCornerRadiusTopEnd="16dp" app:boxCornerRadiusTopStart="16dp">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/etAlarmLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" android:maxLength="40" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchRepeatDaily" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Repeat every day" android:textColor="@color/intra_text_headline" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveAlarm" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp" android:background="@drawable/bg_btn_primary_gradient" android:text="Save gentle alarm" android:textAllCaps="false" android:textColor="@color/intra_text_white" android:textSize="15sp" android:textStyle="bold" app:backgroundTint="@null" app:cornerRadius="20dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="YOUR REMINDERS" android:textColor="@color/intra_text_body" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.1" />
+            <TextView android:id="@+id/tvAlarmEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:padding="18dp" android:gravity="center" android:background="@drawable/bg_glass_card" android:text="No alarms yet. Add a gentle reminder above." android:textColor="@color/intra_text_body" android:textSize="14sp" />
+            <LinearLayout android:id="@+id/alarmList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

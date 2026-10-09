@@ -10,7 +10,7 @@
         android:layout_width="0dp"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/intra_surface_light"
-        android:title="Intra voice call"
+        android:title="Call Mira"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:titleTextColor="@color/intra_text_headline"
         app:layout_constraintEnd_toEndOf="parent"
@@ -34,17 +34,23 @@
         android:layout_width="232dp"
         android:layout_height="232dp"
         android:layout_marginTop="30dp"
-        android:background="@drawable/bg_call_halo"
+        android:background="@drawable/shape_breath_ring_glow"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvCallStatus">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:text="✦"
-            android:textColor="@color/intra_primary"
-            android:textSize="76sp" />
+        <FrameLayout
+            android:layout_width="154dp"
+            android:layout_height="154dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_call_companion_core"
+            android:elevation="4dp">
+            <ImageView
+                android:layout_width="78dp"
+                android:layout_height="78dp"
+                android:layout_gravity="center"
+                android:contentDescription="Intra voice companion"
+                android:src="@drawable/ic_intra_animated_logo" />
+        </FrameLayout>
     </FrameLayout>
 
     <TextView
@@ -66,7 +72,7 @@
         android:id="@+id/tvCallCheckinContext"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="32dp"
+        android:layout_marginHorizontal="12dp"
         android:layout_marginTop="12dp"
         android:gravity="center"
         android:text="Your latest check-in will guide this conversation."
@@ -91,8 +97,9 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="64dp"
-            android:layout_marginHorizontal="10dp"
-            android:minWidth="90dp"
+            android:layout_marginHorizontal="4dp"
+            android:minWidth="84dp"
+            android:singleLine="true"
             android:text="Mute"
             android:textColor="@color/intra_text_headline"
             app:cornerRadius="32dp"
@@ -103,21 +110,23 @@
             android:id="@+id/btnCallEnd"
             android:layout_width="72dp"
             android:layout_height="72dp"
-            android:layout_marginHorizontal="8dp"
+            android:layout_marginHorizontal="4dp"
             android:contentDescription="End call"
-            android:text="✕"
-            android:textSize="24sp"
+            android:text=""
             android:textColor="@color/intra_text_white"
             app:backgroundTint="#D95B63"
-            app:cornerRadius="36dp" />
+            app:cornerRadius="36dp"
+            app:icon="@drawable/ic_close"
+            app:iconTint="@color/intra_text_white" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCallSpeaker"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="64dp"
-            android:layout_marginHorizontal="10dp"
-            android:minWidth="90dp"
+            android:layout_marginHorizontal="4dp"
+            android:minWidth="84dp"
+            android:singleLine="true"
             android:text="Speaker"
             android:textColor="@color/intra_text_headline"
             app:cornerRadius="32dp"

@@ -1,12 +1,12 @@
 package com.intra.wellness.ui;
 
-import android.content.Intent;
 import android.os.Bundle;
+import android.content.Intent;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -18,8 +18,11 @@ import com.intra.wellness.models.AiRecommendation;
 import com.intra.wellness.utils.HapticHelper;
 import com.intra.wellness.utils.NavigationHelper;
 import com.intra.wellness.utils.ProfileHelper;
+import com.intra.wellness.music.IntraMusicPlayer;
+import com.intra.wellness.music.YouTubeTrack;
+import com.intra.wellness.ui.custom.AudioEqualizerView;
 
-public class HomeDashboardActivity extends AppCompatActivity implements HabitEntryModalBottomSheet.OnCheckinCompletedListener {
+public class HomeDashboardActivity extends AppCompatActivity implements HabitEntryModalBottomSheet.OnCheckinCompletedListener, IntraMusicPlayer.PlayerListener {
 
     private AuthManager authManager;
     private CheckinDatabaseHelper dbHelper;
@@ -28,20 +31,29 @@ public class HomeDashboardActivity extends AppCompatActivity implements HabitEnt
     private ImageView ivProfileAvatar;
     private View cardTriggerCheckin;
     private MaterialButton btnStartDailyCheckin;
-    private View cardConsciousBreathing;
-    private MaterialButton btnBeginBreathing;
+    private ImageButton btnTuneInPlayPause;
+    private AudioEqualizerView tuneInEqualizer;
     private BottomNavigationView bottomNavIntra;
+    private IntraMusicPlayer musicPlayer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
 
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 812);
+        }
+
         authManager = new AuthManager(this);
         dbHelper = CheckinDatabaseHelper.getInstance(this);
+        musicPlayer = IntraMusicPlayer.getInstance();
 
         initViews();
         setupListeners();
+        musicPlayer.addListener(this);
         updateCheckinButtonState();
     }
 
@@ -50,8 +62,8 @@ public class HomeDashboardActivity extends AppCompatActivity implements HabitEnt
         ivProfileAvatar = findViewById(R.id.ivHeaderProfileAvatar);
         cardTriggerCheckin = findViewById(R.id.cardTriggerCheckin);
         btnStartDailyCheckin = findViewById(R.id.btnStartDailyCheckin);
-        cardConsciousBreathing = findViewById(R.id.cardConsciousBreathing);
-        btnBeginBreathing = findViewById(R.id.btnBeginBreathing);
+        btnTuneInPlayPause = findViewById(R.id.btnTuneInPlayPause);
+        tuneInEqualizer = findViewById(R.id.tuneInEqualizer);
         bottomNavIntra = findViewById(R.id.bottomNavIntra);
     }
 
@@ -87,37 +99,23 @@ public class HomeDashboardActivity extends AppCompatActivity implements HabitEnt
         if (btnStartDailyCheckin != null) btnStartDailyCheckin.setOnClickListener(openCheckinListener);
         if (cardTriggerCheckin != null) cardTriggerCheckin.setOnClickListener(openCheckinListener);
 
-        View.OnClickListener openBreathingListener = v -> {
+        View.OnClickListener openMusicPlayer = v -> {
             HapticHelper.performTactileFeedback(v);
-            if (dbHelper.getLastCheckinTimestamp() == 0) {
-                new AlertDialog.Builder(this)
-                        .setTitle("Daily Check-in Required")
-                        .setMessage("Please complete your mindful check-in first so your breathwork soundscape harmonizes with your current mood.")
-                        .setPositiveButton("Check In Now", (dialog, which) -> {
-                            HabitEntryModalBottomSheet modal = new HabitEntryModalBottomSheet();
-                            modal.setOnCheckinCompletedListener(this);
-                            modal.show(getSupportFragmentManager(), "HabitEntryModal");
-                        })
-                        .setNegativeButton("Cancel", null)
-                        .show();
-            } else {
-                Intent intent = new Intent(this, BoxBreathingActivity.class);
-                NavigationHelper.openBottomUp(this, intent);
-            }
+            NavigationHelper.openBottomUp(this, new Intent(this, MusicPlayerActivity.class));
         };
-
-        if (btnBeginBreathing != null) btnBeginBreathing.setOnClickListener(openBreathingListener);
-        if (cardConsciousBreathing != null) cardConsciousBreathing.setOnClickListener(openBreathingListener);
+        View tuneInCard = findViewById(R.id.cardTuneInAudio);
+        if (tuneInCard != null) tuneInCard.setOnClickListener(openMusicPlayer);
+        if (btnTuneInPlayPause != null) btnTuneInPlayPause.setOnClickListener(openMusicPlayer);
 
         if (ivProfileAvatar != null) {
             ivProfileAvatar.setOnClickListener(v -> {
                 HapticHelper.performTactileFeedback(v);
-                NavigationHelper.navigateTab(this, ProfileDetailsActivity.class, NavigationHelper.TAB_SANCTUARY, NavigationHelper.TAB_PROFILE);
+                NavigationHelper.openBottomUp(this, new Intent(this, ProfileDetailsActivity.class));
             });
         }
 
         if (bottomNavIntra != null) {
-            bottomNavIntra.setSelectedItemId(R.id.nav_sanctuary);
+            NavigationHelper.initializeBottomNavigation(this, bottomNavIntra, NavigationHelper.TAB_SANCTUARY);
             bottomNavIntra.setOnItemSelectedListener(item -> {
                 HapticHelper.performTactileFeedback(bottomNavIntra);
                 int itemId = item.getItemId();
@@ -129,8 +127,8 @@ public class HomeDashboardActivity extends AppCompatActivity implements HabitEnt
                 } else if (itemId == R.id.nav_patterns) {
                     NavigationHelper.navigateTab(this, MyPatternsActivity.class, NavigationHelper.TAB_SANCTUARY, NavigationHelper.TAB_PATTERNS);
                     return true;
-                } else if (itemId == R.id.nav_profile) {
-                    NavigationHelper.navigateTab(this, ProfileDetailsActivity.class, NavigationHelper.TAB_SANCTUARY, NavigationHelper.TAB_PROFILE);
+                } else if (itemId == R.id.nav_menthra) {
+                    NavigationHelper.navigateTab(this, ChatbotActivity.class, NavigationHelper.TAB_SANCTUARY, NavigationHelper.TAB_MENTHRA);
                     return true;
                 }
                 return false;
@@ -150,5 +148,25 @@ public class HomeDashboardActivity extends AppCompatActivity implements HabitEnt
     protected void onResume() {
         super.onResume();
         updateCheckinButtonState();
+        if (musicPlayer != null && tuneInEqualizer != null) {
+            tuneInEqualizer.setPlaying(musicPlayer.isPlaying());
+        }
+    }
+
+    @Override protected void onDestroy() {
+        if (musicPlayer != null) musicPlayer.removeListener(this);
+        super.onDestroy();
+    }
+
+    @Override public void onSearchResults(String query, java.util.List<YouTubeTrack> tracks) { }
+    @Override public void onSearchError(String query, String error) { }
+    @Override public void onTrackChanged(YouTubeTrack track) { }
+    @Override public void onPlaybackStateChanged(boolean isPlaying) {
+        runOnUiThread(() -> { if (tuneInEqualizer != null) tuneInEqualizer.setPlaying(isPlaying); });
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (NavigationHelper.handleTabSwipe(this, event, NavigationHelper.TAB_SANCTUARY)) return true;
+        return super.dispatchTouchEvent(event);
     }
 }

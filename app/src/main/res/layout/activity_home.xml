@@ -1,30 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/coordinatorHomeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/intra_surface_light"
     android:fitsSystemWindows="true">
 
-    <!-- 1. Common Top Cursive Header -->
-    <com.google.android.material.appbar.AppBarLayout
-        android:layout_width="match_parent"
+    <include
+        android:id="@+id/top_bar"
+        layout="@layout/layout_top_app_bar"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/intra_surface_light"
-        app:elevation="0dp">
-        <include
-            android:id="@+id/headerToolbar"
-            layout="@layout/view_intra_cursive_header" />
-    </com.google.android.material.appbar.AppBarLayout>
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- 2. Screen Content -->
     <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:paddingBottom="90dp"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:paddingBottom="16dp"
+        app:layout_constraintTop_toBottomOf="@id/top_bar"
+        app:layout_constraintBottom_toTopOf="@id/bottom_nav"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -52,7 +52,7 @@
                 android:textColor="@color/intra_text_body"
                 android:textSize="14sp" />
 
-            <!-- 1. DAILY 9-DIMENSION MINDFUL CHECK-IN CARD -->
+            <!-- 1. DAILY 7-DIMENSION MINDFUL CHECK-IN CARD -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTriggerCheckin"
                 android:layout_width="match_parent"
@@ -81,7 +81,7 @@
                             android:background="@drawable/bg_btn_primary_gradient"
                             android:paddingHorizontal="12dp"
                             android:paddingVertical="4dp"
-                            android:text="DAILY 9D CHECK-IN"
+                            android:text="DAILY 7D CHECK-IN"
                             android:textColor="@color/intra_text_white"
                             android:textSize="10sp"
                             android:textStyle="bold" />
@@ -112,7 +112,7 @@
                         android:layout_width="wrap_content"
                         android:layout_marginTop="4dp"
                         android:lineSpacingExtra="3dp"
-                        android:text="Log your 9 holistic dimensions (Mood, Anxiety, Energy, Focus, Appetite, Drive, Stress, Flow &amp; Hydration)."
+                        android:text="Check in across seven areas: happiness, tension, energy, focus, nutrition, sleep, and hydration."
                         android:textColor="@color/intra_text_body"
                         android:textSize="13sp" />
 
@@ -122,10 +122,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
                         android:orientation="horizontal">
-                        <TextView style="@style/TagChip" android:text="🌿 Mood" />
-                        <TextView style="@style/TagChip" android:text="🌊 Anxiety" />
-                        <TextView style="@style/TagChip" android:text="⚡ Energy" />
-                        <TextView style="@style/TagChip" android:text="💧 Water" />
+                        <TextView style="@style/TagChip" android:text="Happiness" />
+                        <TextView style="@style/TagChip" android:text="Anxiety" />
+                        <TextView style="@style/TagChip" android:text="Energy" />
+                        <TextView style="@style/TagChip" android:text="Hydration" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -144,69 +144,45 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 2. DAILY SANCTUARY RITUAL (CONSCIOUS BREATHWORK) -->
+            <!-- TuneIn mindful audio card -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardConsciousBreathing"
+                android:id="@+id/cardTuneInAudio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
+                android:background="@drawable/bg_tunein_audio_card"
+                android:clickable="true"
+                android:focusable="true"
                 app:cardCornerRadius="24dp"
-                app:cardBackgroundColor="@color/intra_card_bg"
-                app:strokeColor="@color/intra_stroke_subtle">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="22dp">
-
-                    <TextView
-                        android:layout_height="wrap_content"
-                        android:layout_width="wrap_content"
-                        android:text="SANCTUARY RITUAL • AI HARMONIC AUDIO"
-                        android:textColor="@color/intra_primary"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_height="wrap_content"
-                        android:layout_width="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:fontFamily="serif"
-                        android:text="Conscious Breathwork Sanctuary"
-                        android:textColor="@color/intra_text_headline"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_height="wrap_content"
-                        android:layout_width="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:lineSpacingExtra="3dp"
-                        android:text="Equal-ratio box breathing paired with personalized background lofi soundscapes."
-                        android:textColor="@color/intra_text_body"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnBeginBreathing"
-                        android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:layout_marginTop="18dp"
-                        android:background="@drawable/bg_btn_primary_gradient"
-                        app:backgroundTint="@null"
-                        android:elevation="4dp"
-                        android:text="Begin Breathwork →"
-                        android:textColor="@color/intra_text_white"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="26dp" />
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:strokeColor="#BFE5F0">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="148dp" android:gravity="center_vertical" android:orientation="horizontal" android:padding="18dp" android:background="@drawable/bg_tunein_audio_card">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="30dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp" android:background="@drawable/bg_pill_chip_active_white">
+                            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_music_note" app:tint="@color/intra_primary" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Pause. Breathe. Listen." android:textColor="@color/intra_primary" android:textSize="12sp" android:fontFamily="serif" android:textStyle="italic" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+                            <ImageView android:layout_width="145dp" android:layout_height="48dp" android:contentDescription="TuneIn" android:src="@drawable/img_tunein_logo" android:scaleType="fitCenter" />
+                            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="4dp" android:contentDescription="Headphones" android:src="@drawable/ic_headphones" />
+                        </LinearLayout>
+                        <com.intra.wellness.ui.custom.AudioEqualizerView android:id="@+id/tuneInEqualizer" android:layout_width="132dp" android:layout_height="22dp" android:layout_marginTop="2dp" android:contentDescription="Gentle animated equalizer preview" />
+                    </LinearLayout>
+                    <ImageButton android:id="@+id/btnTuneInPlayPause" android:layout_width="58dp" android:layout_height="58dp" android:layout_marginStart="12dp" android:background="@drawable/bg_tunein_play" android:contentDescription="Open music player" android:elevation="8dp" android:padding="18dp" android:src="@drawable/ic_play" app:tint="@color/intra_text_white" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- 3. Common Persistent Bottom Navigation Bar -->
-    <include layout="@layout/view_intra_bottom_nav" />
+    <include
+        android:id="@+id/bottom_nav"
+        layout="@layout/layout_bottom_nav"
+        android:layout_width="0dp"
+        android:layout_height="72dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

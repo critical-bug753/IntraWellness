@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Choose one small task. The next five minutes are yours."
+            android:text="Settle into this moment and let your mind find some quiet."
             android:textColor="@color/intra_text_body"
             android:textSize="15sp" />
 
@@ -96,7 +96,7 @@
             android:layout_marginTop="24dp"
             android:background="@drawable/bg_btn_primary_gradient"
             android:backgroundTint="@null"
-            android:text="Start 5-Min Deep Focus"
+            android:text="Start 5 minutes meditation"
             android:textColor="@color/intra_text_white"
             android:textSize="15sp"
             android:textStyle="bold"

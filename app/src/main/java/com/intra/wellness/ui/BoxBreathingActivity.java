@@ -19,7 +19,7 @@ import com.intra.wellness.utils.HapticHelper;
 public class BoxBreathingActivity extends AppCompatActivity {
 
     public enum BreathStyle {
-        BOX(4, 4, 4, 4, "BOX BREATHING"),
+        BOX(4, 4, 4, 4, "BREATHE, CALM, REPEAT"),
         RELAX_478(4, 7, 8, 0, "4-7-8 SLEEP"),
         EQUAL(4, 0, 4, 0, "EQUAL CALM"),
         PRANAYAMA(4, 2, 4, 2, "PRANAYAMA");

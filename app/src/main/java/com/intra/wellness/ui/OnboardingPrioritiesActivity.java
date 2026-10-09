@@ -167,7 +167,7 @@ public class OnboardingPrioritiesActivity extends AppCompatActivity {
     }
 
     private void navigateToDashboard() {
-        Intent intent = new Intent(this, HomeDashboardActivity.class);
+        Intent intent = new Intent(this, MainNavigationActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);
         finish();
