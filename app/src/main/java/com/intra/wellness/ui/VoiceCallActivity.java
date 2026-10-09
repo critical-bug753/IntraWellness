@@ -5,6 +5,8 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.Animatable;
+import android.graphics.drawable.Drawable;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
@@ -26,6 +28,7 @@ import androidx.core.app.ActivityCompat;
 import com.google.android.material.button.MaterialButton;
 import com.intra.wellness.R;
 import com.intra.wellness.auth.AuthManager;
+import com.intra.wellness.auth.ClerkAuthBridge;
 import com.intra.wellness.data.CheckinDatabaseHelper;
 import com.intra.wellness.network.SupabaseConfig;
 import com.intra.wellness.utils.HapticHelper;
@@ -94,6 +97,9 @@ public class VoiceCallActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_voice_call);
+        android.widget.ImageView miraLogo = findViewById(R.id.ivMiraAnimatedLogo);
+        Drawable logoDrawable = miraLogo.getDrawable();
+        if (logoDrawable instanceof Animatable) ((Animatable) logoDrawable).start();
         status = findViewById(R.id.tvCallStatus);
         caption = findViewById(R.id.tvCallCaption);
         android.view.View halo = findViewById(R.id.callAvatarHalo);
@@ -150,13 +156,33 @@ public class VoiceCallActivity extends AppCompatActivity {
 
     private void requestSessionToken() {
         status.setText("Connecting securely…");
+        ClerkAuthBridge.refreshClerkSessionToken(this, new ClerkAuthBridge.TokenCallback() {
+            @Override public void onTokenReady(String freshToken) {
+                if (isFinishing() || ended) return;
+                if (AuthManager.getTokenSubject(freshToken) == null) {
+                    showConnectionError("Your sign-in session expired. Please sign in again.");
+                    return;
+                }
+                requestSessionTokenWithAuth(freshToken);
+            }
+
+            @Override public void onFailure(String message) {
+                if (!isFinishing() && !ended) {
+                    android.util.Log.w("IntraVoice", "Could not refresh Clerk session before Mira call");
+                    showConnectionError("Your sign-in session expired. Please sign in again.");
+                }
+            }
+        });
+    }
+
+    private void requestSessionTokenWithAuth(String authToken) {
         JSONObject payload = new JSONObject();
         try {
             payload.put("checkin_csv", CheckinDatabaseHelper.getInstance(this).getLatestCsvDimensions());
         } catch (Exception ignored) {}
         Request request = new Request.Builder()
                 .url(SupabaseConfig.SUPABASE_BASE_URL + "/functions/v1/voice-session-token")
-                .header("Authorization", "Bearer " + new AuthManager(this).getAccessToken())
+                .header("Authorization", "Bearer " + authToken)
                 .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
                 .post(RequestBody.create(payload.toString(), JSON))
                 .build();

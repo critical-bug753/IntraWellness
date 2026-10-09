@@ -15,6 +15,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
 import com.intra.wellness.R;
 import com.intra.wellness.auth.AuthManager;
+import com.intra.wellness.auth.ClerkAuthBridge;
 import com.intra.wellness.utils.HapticHelper;
 import com.intra.wellness.utils.ProfileHelper;
 
@@ -61,6 +62,7 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         btnLogout = findViewById(R.id.btnLogout);
 
         loadProfileData();
+        refreshClerkEmail();
 
         if (btnCameraUpload != null) {
             btnCameraUpload.setOnClickListener(v -> {
@@ -92,9 +94,8 @@ public class ProfileDetailsActivity extends AppCompatActivity {
     private void loadProfileData() {
         if (etProfileEmail != null) {
             String email = authManager.getEmail();
-            if (email != null && !email.isEmpty()) {
-                etProfileEmail.setText(email);
-            }
+            etProfileEmail.setText(email == null || email.trim().isEmpty()
+                    ? "No email address on this account" : email.trim());
         }
 
         String savedName = ProfileHelper.getUserName(this);
@@ -114,11 +115,32 @@ public class ProfileDetailsActivity extends AppCompatActivity {
             age.setText(currentAge < 0 ? "Not set" : currentAge + " years");
         }
         TextView username = findViewById(R.id.tvProfileUsername);
-        if (username != null) {
-            String name = ProfileHelper.getUserName(this);
-            String handle = name == null ? "" : name.trim().toLowerCase(java.util.Locale.US).replaceAll("[^a-z0-9]+", ".").replaceAll("^\\.|\\.$", "");
-            username.setText(handle.isEmpty() ? "@intra.member" : "@" + handle);
-        }
+        if (username != null) username.setVisibility(android.view.View.GONE);
+    }
+
+    private void refreshClerkEmail() {
+        ClerkAuthBridge.refreshSupabaseToken(this, new ClerkAuthBridge.TokenCallback() {
+            @Override public void onTokenReady(String supabaseToken) {
+                if (isFinishing() || !authManager.updateAccessToken(supabaseToken)) return;
+                ClerkAuthBridge.getPrimaryEmail(ProfileDetailsActivity.this,
+                        new ClerkAuthBridge.EmailCallback() {
+                            @Override public void onEmailReady(String email) {
+                                authManager.updateAccountEmail(email);
+                                runOnUiThread(() -> {
+                                    if (!isFinishing() && etProfileEmail != null) etProfileEmail.setText(email);
+                                });
+                            }
+
+                            @Override public void onFailure(String message) {
+                                android.util.Log.w("ProfileDetails", "Could not refresh the Clerk account email");
+                            }
+                        });
+            }
+
+            @Override public void onFailure(String message) {
+                android.util.Log.w("ProfileDetails", "Could not refresh Supabase session before profile sync");
+            }
+        });
     }
 
     private void saveProfileData() {

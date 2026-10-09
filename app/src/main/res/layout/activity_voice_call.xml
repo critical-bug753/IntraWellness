@@ -45,11 +45,12 @@
             android:background="@drawable/bg_call_companion_core"
             android:elevation="4dp">
             <ImageView
+                android:id="@+id/ivMiraAnimatedLogo"
                 android:layout_width="78dp"
                 android:layout_height="78dp"
                 android:layout_gravity="center"
                 android:contentDescription="Intra voice companion"
-                android:src="@drawable/ic_intra_animated_logo" />
+                android:src="@drawable/avd_intra_swirl_logo" />
         </FrameLayout>
     </FrameLayout>
 

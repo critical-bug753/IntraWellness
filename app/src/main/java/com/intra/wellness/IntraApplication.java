@@ -9,6 +9,7 @@ public class IntraApplication extends Application {
         super.onCreate();
         // Enable VectorDrawable compatibility across all Android OS versions
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true);
+        com.intra.wellness.auth.ClerkAuthBridge.initialize(this);
         com.intra.wellness.alarm.HydrationReminderScheduler.schedule(this);
     }
 }

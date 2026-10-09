@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,9 +28,9 @@ import com.google.android.material.slider.Slider;
 import com.google.gson.Gson;
 import com.intra.wellness.R;
 import com.intra.wellness.auth.AuthManager;
+import com.intra.wellness.auth.ClerkAuthBridge;
 import com.intra.wellness.data.CheckinDatabaseHelper;
 import com.intra.wellness.models.AiRecommendation;
-import com.intra.wellness.models.CheckinPayload;
 import com.intra.wellness.models.RemedyResponse;
 import com.intra.wellness.music.IntraAudioPlayer;
 import com.intra.wellness.music.Mood;
@@ -37,6 +38,7 @@ import com.intra.wellness.network.SupabaseConfig;
 import com.intra.wellness.utils.HapticHelper;
 
 import org.json.JSONException;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -106,6 +108,33 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void fetchRemedyFromBackend(int[] metrics) {
+        if (!isAdded() || authManager == null) return;
+        ClerkAuthBridge.refreshSupabaseToken(requireActivity(), new ClerkAuthBridge.TokenCallback() {
+            @Override public void onTokenReady(String token) {
+                if (!isAdded()) return;
+                if (!authManager.updateAccessToken(token)) {
+                    resetSaveButton("Your session expired. Please sign in again.");
+                    return;
+                }
+                fetchRemedyWithToken(metrics, token);
+            }
+
+            @Override public void onFailure(String message) {
+                if (isAdded()) resetSaveButton("Could not refresh your session. Please sign in again.");
+                Log.w("DailyCheckin", "Clerk session token refresh failed: " + message);
+            }
+        });
+    }
+
+    private void resetSaveButton(String message) {
+        if (btnSaveCheckin != null) {
+            btnSaveCheckin.setEnabled(true);
+            btnSaveCheckin.setText("Save my check-in");
+        }
+        if (isAdded()) Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+    }
+
+    private void fetchRemedyWithToken(int[] metrics, String token) {
         // 1. Convert the metrics array into a comma-separated string
         StringBuilder csvBuilder = new StringBuilder();
         for (int i = 0; i < metrics.length; i++) {
@@ -113,6 +142,13 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
             if (i < metrics.length - 1) csvBuilder.append(",");
         }
         String csvDimensions = csvBuilder.toString();
+        String userId = getTokenSubject(token);
+        if (userId == null || userId.trim().isEmpty()) {
+            btnSaveCheckin.setEnabled(true);
+            btnSaveCheckin.setText("Save my check-in");
+            Toast.makeText(getContext(), "Your session has expired. Please sign in again.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         // Persist each submitted check-in immediately so chat/call suggestions use the latest entry,
         // even when the user closes the remedy popup without starting a practice.
@@ -126,7 +162,18 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
         // 2. Construct the strict JSON payload
         JSONObject jsonBody = new JSONObject();
         try {
+            String[] metricNames = {"happiness", "anxiety_tension", "physical_energy", "focus_clarity", "food_nutrition", "sleep", "hydration"};
+            JSONArray dimensions = new JSONArray();
+            JSONArray dimensionNames = new JSONArray();
+            for (int i = 0; i < metrics.length; i++) {
+                dimensions.put(metrics[i]);
+                dimensionNames.put(metricNames[i]);
+            }
+            jsonBody.put("user_id", userId);
+            jsonBody.put("dimensions", dimensions);
+            jsonBody.put("dimension_names", dimensionNames);
             jsonBody.put("csv_dimensions", csvDimensions);
+            jsonBody.put("reflection_text", "Daily check-in");
         } catch (JSONException e) {
             e.printStackTrace();
             return;
@@ -138,8 +185,8 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
 
         // 4. Build the POST request
         Request request = new Request.Builder()
-                .url("https://txihgtzhiovkkrqjziwf.supabase.co/functions/v1/ai-happiness-recommender")
-                .addHeader("Authorization", "Bearer " + SupabaseConfig.SUPABASE_ANON_KEY)
+                .url("https://txihgtzhiovkkrqjziwf.supabase.co/functions/v1/ai-mood-recommender")
+                .addHeader("Authorization", "Bearer " + token)
                 .addHeader("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
                 .addHeader("Content-Type", "application/json")
                 .post(body)
@@ -168,7 +215,10 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
                     RemedyResponse remedyResponse = gson.fromJson(responseData, RemedyResponse.class);
                     // Push UI update to the main thread
                     if (getActivity() != null) {
-                        getActivity().runOnUiThread(() -> showRemedyDialog(remedyResponse));
+                        getActivity().runOnUiThread(() -> {
+                            saveLocalCheckinAnalysis(csvDimensions, remedyResponse);
+                            showRemedyDialog(remedyResponse);
+                        });
                     }
                 } else {
                     // Critical Debugging: Log the exact server rejection reason
@@ -243,7 +293,6 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
                     if (response.getColorState() != null) {
                         IntraAudioPlayer.getInstance().playMood(Mood.fromString(response.getColorState()));
                     }
-                    saveFinalDataSilently(happiness + "," + anxietyTension + "," + physicalEnergy + "," + focusClarity + "," + foodNutrition + "," + sleep + "," + hydration, response);
                     routeToPractice(action.getPracticeType());
                     dismiss();
                 });
@@ -282,15 +331,21 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
 
     private void routeToPractice(String practiceType) {
         Class<?> destination;
-        if ("ANXIETY_BREATHE".equals(practiceType) || "STRESS_GROUNDING".equals(practiceType)) {
+        if ("BREATHING".equals(practiceType) || "ANXIETY_BREATHE".equals(practiceType) || "STRESS_GROUNDING".equals(practiceType)) {
             destination = BreathingPracticeActivity.class;
-        } else if ("HYDRATION_RITUAL".equals(practiceType)) {
-            destination = HydrationRitualActivity.class;
-        } else if ("FOCUS_TIMER".equals(practiceType) || "ENERGY_BOOST".equals(practiceType)) {
+        } else if ("MEDITATION".equals(practiceType) || "FOCUS_TIMER".equals(practiceType) || "ENERGY_BOOST".equals(practiceType)) {
             destination = FocusTimerActivity.class;
+        } else if ("WALKING".equals(practiceType)) {
+            destination = SomaticWalkActivity.class;
+        } else if ("MIRA_CALL".equals(practiceType)) {
+            destination = VoiceCallActivity.class;
+        } else if ("MENTHRA_CHAT".equals(practiceType)) {
+            destination = ChatbotActivity.class;
+        } else if ("ALARM".equals(practiceType)) {
+            destination = AlarmActivity.class;
         } else {
-            destination = GeneralVibeHubActivity.class;
-            practiceType = "MOOD_REFLECT";
+            destination = ChatbotActivity.class;
+            practiceType = "MENTHRA_CHAT";
         }
 
         Intent intent = new Intent(requireContext(), destination);
@@ -298,25 +353,27 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
         startActivity(intent);
     }
 
-    private void saveFinalDataSilently(String csv, RemedyResponse response) {
-        String userId = authManager.getUserId() != null ? authManager.getUserId() : "user_" + System.currentTimeMillis();
+    private void saveLocalCheckinAnalysis(String csv, RemedyResponse response) {
         String color = colorForState(response != null ? response.getColorState() : null);
         String issue = (response != null) ? response.getIdentifiedIssue() : "Daily Check-in";
-
         try { CheckinDatabaseHelper.getInstance(requireContext()).saveCheckin(csv, color, issue, "AI Remedy"); } catch (Exception ignored) {}
-        
-        CheckinPayload payload = new CheckinPayload(userId, csv, "AI Remedy Sync", color, issue, "AI Remedy");
-        RequestBody body = RequestBody.create(gson.toJson(payload), MediaType.parse("application/json; charset=utf-8"));
-        Request request = new Request.Builder()
-                .url(SupabaseConfig.REST_URL + "daily_checkins")
-                .addHeader("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
-                .addHeader("Authorization", "Bearer " + (authManager.getAccessToken() != null ? authManager.getAccessToken() : SupabaseConfig.SUPABASE_ANON_KEY))
-                .post(body).build();
-        
-        SupabaseConfig.getClient().newCall(request).enqueue(new Callback() {
-            @Override public void onFailure(@NonNull Call call, @NonNull IOException e) {}
-            @Override public void onResponse(@NonNull Call call, @NonNull Response response) {}
-        });
+    }
+
+    /** Uses the identity carried by the Supabase-compatible session token for RLS ownership. */
+    @Nullable
+    private String getTokenSubject(@Nullable String token) {
+        if (token == null) return null;
+        String[] parts = token.split("\\.");
+        if (parts.length != 3) return null; // Reject the anon key and malformed tokens.
+        try {
+            byte[] payload = Base64.decode(parts[1], Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+            JSONObject claims = new JSONObject(new String(payload, java.nio.charset.StandardCharsets.UTF_8));
+            String subject = claims.optString("sub", "").trim();
+            return subject.isEmpty() ? null : subject;
+        } catch (Exception e) {
+            Log.w("DailyCheckin", "Could not read authenticated user from session token", e);
+            return null;
+        }
     }
 
     private void initViews(View view) {
@@ -340,14 +397,14 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
     }
 
     private String colorForState(String state) {
-        if (state == null) return "#288F82";
+        if (state == null) return "#10B981";
         switch (state.toLowerCase(java.util.Locale.US)) {
-            case "flourishing": return "#4CBFA8";
-            case "calm": return "#238E82";
-            case "steady": return "#83A98D";
-            case "tender": return "#76AFC0";
-            case "sleepy": return "#858AB5";
-            default: return "#288F82";
+            case "flourishing": return "#10B981";
+            case "calm": return "#06B6D4";
+            case "steady": return "#2563EB";
+            case "tender": return "#F97316";
+            case "sleepy": return "#8B5CF6";
+            default: return "#10B981";
         }
     }
 

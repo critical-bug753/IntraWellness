@@ -20,6 +20,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.intra.wellness.R;
+import com.intra.wellness.data.WalkingHistorySync;
 import com.intra.wellness.ui.custom.ConcentricWalkingView;
 import com.intra.wellness.music.IntraAudioPlayer;
 import com.intra.wellness.music.Mood;
@@ -41,6 +42,7 @@ public class SomaticWalkActivity extends AppCompatActivity implements SensorEven
     private TextView tvSensorStatus;
     private TextView tvSensorDetail;
     private ImageButton btnPlayPauseWalk;
+    private WalkingHistorySync walkingHistorySync;
 
     private SensorManager sensorManager;
     private Sensor stepSensor;
@@ -94,6 +96,7 @@ public class SomaticWalkActivity extends AppCompatActivity implements SensorEven
         btnPlayPauseWalk = findViewById(R.id.btnPlayPauseWalk);
         activeDateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
         accumulatedStepsToday = getSharedPreferences("intra_walk_history", MODE_PRIVATE).getInt(activeDateKey, 0);
+        walkingHistorySync = new WalkingHistorySync(this);
 
         ((androidx.appcompat.widget.Toolbar) findViewById(R.id.toolbarWalk)).setNavigationOnClickListener(v -> { HapticHelper.performTactileFeedback(v); finish(); });
         walkHud.setGoal(goalSteps);
@@ -101,6 +104,13 @@ public class SomaticWalkActivity extends AppCompatActivity implements SensorEven
         setupGoalChips();
         renderWalkHistory();
         setupSensors();
+        walkingHistorySync.loadAndMerge(history -> runOnUiThread(() -> {
+            if (isFinishing()) return;
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            accumulatedStepsToday = history.getOrDefault(today, 0);
+            if (walkHud != null) walkHud.setSteps(accumulatedStepsToday + stepCount);
+            renderWalkHistory();
+        }));
         if (walkHud != null) walkHud.setAnimating(isTracking);
 
         if (btnPlayPauseWalk != null) {
@@ -205,6 +215,7 @@ public class SomaticWalkActivity extends AppCompatActivity implements SensorEven
         }
         int total = accumulatedStepsToday + stepCount;
         if (total > 0) getSharedPreferences("intra_walk_history", MODE_PRIVATE).edit().putInt(date, total).apply();
+        if (walkingHistorySync != null) walkingHistorySync.saveDay(date, total, false);
         accumulatedStepsToday = total;
         stepCount = 0;
         if (walkHud != null) walkHud.setSteps(total);
@@ -311,6 +322,7 @@ public class SomaticWalkActivity extends AppCompatActivity implements SensorEven
         super.onPause();
         if (walkHud != null) walkHud.setAnimating(false);
         saveWalkForToday();
+        if (walkingHistorySync != null) walkingHistorySync.saveDay(activeDateKey, accumulatedStepsToday, true);
         unregisterSensors();
     }
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:ordering="together">
+
+    <objectAnimator android:propertyName="rotation" android:valueFrom="0" android:valueTo="360" android:duration="14000" android:repeatCount="infinite" android:interpolator="@android:anim/linear_interpolator" />
+    <objectAnimator android:propertyName="translateX" android:valueFrom="-12" android:valueTo="12" android:duration="5300" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+    <objectAnimator android:propertyName="translateY" android:valueFrom="-8" android:valueTo="8" android:duration="7100" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+    <objectAnimator android:propertyName="scaleX" android:valueFrom="0.85" android:valueTo="1.15" android:duration="9500" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+
+</set>

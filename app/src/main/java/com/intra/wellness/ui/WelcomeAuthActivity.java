@@ -1,24 +1,20 @@
 package com.intra.wellness.ui;
 
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.View;
-import android.view.animation.LinearInterpolator;
+import android.util.Log;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.browser.customtabs.CustomTabsIntent;
 
 import com.google.android.material.button.MaterialButton;
 import com.intra.wellness.R;
 import com.intra.wellness.auth.AuthManager;
-import com.intra.wellness.network.ClerkConfig;
+import com.intra.wellness.auth.ClerkAuthBridge;
 import com.intra.wellness.utils.HapticHelper;
 
 public class WelcomeAuthActivity extends AppCompatActivity {
@@ -27,8 +23,6 @@ public class WelcomeAuthActivity extends AppCompatActivity {
     private MaterialButton btnOpenClerkLogin;
     private TextView btnDemoMode;
     private ImageView ivAnimatedLogo;
-    private ObjectAnimator logoRotationAnim;
-    private boolean launchedWebAuth = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -80,43 +74,30 @@ public class WelcomeAuthActivity extends AppCompatActivity {
                 }
             } catch (Exception ignored) {}
 
-            try {
-                logoRotationAnim = ObjectAnimator.ofFloat(ivAnimatedLogo, View.ROTATION, 0f, 360f);
-                logoRotationAnim.setDuration(24000);
-                logoRotationAnim.setRepeatCount(ValueAnimator.INFINITE);
-                logoRotationAnim.setInterpolator(new LinearInterpolator());
-                logoRotationAnim.start();
-            } catch (Exception ignored) {}
         }
     }
 
     private void openClerkHostedAuth() {
-        launchedWebAuth = true;
-        String authUrl = ClerkConfig.CLERK_HOSTED_PORTAL_URL + "?redirect_url=intra://auth-callback";
-        try {
-            CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder()
-                    .setShowTitle(true)
-                    .build();
-            customTabsIntent.launchUrl(this, Uri.parse(authUrl));
-        } catch (Exception e) {
-            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(authUrl));
-            startActivity(browserIntent);
-        }
+        Log.d("ClerkHostedAuth", "Starting Clerk native hosted-auth handoff.");
+        ClerkAuthBridge.startHostedAuth(this, new ClerkAuthBridge.Callback() {
+            @Override public void onSessionReady(String sessionId, String supabaseToken, String clerkSessionToken, String email) {
+                completeClerkSession(sessionId, supabaseToken, clerkSessionToken, email);
+            }
+
+            @Override public void onFailure(String message) {
+                runOnUiThread(() -> Toast.makeText(WelcomeAuthActivity.this,
+                        message, Toast.LENGTH_LONG).show());
+            }
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        Log.d("ClerkHostedAuth", "App resumed; authenticated session available=" + authManager.isLoggedIn()
+                + ", Clerk hosted auth activity resumed.");
         if (authManager.isLoggedIn()) {
             navigateToHome();
-        } else if (launchedWebAuth) {
-            // Auto-fallback: If user completed web auth and returned
-            authManager.saveSession("user_clerk_" + System.currentTimeMillis(), "sess_clerk", "clerk.user@intra.sanctuary", null);
-            Toast.makeText(this, "Welcome to Intra Sanctuary!", Toast.LENGTH_SHORT).show();
-            Intent nextIntent = new Intent(this, OnboardingAgeGenderActivity.class);
-            nextIntent.putExtra("EXTRA_EMAIL", "clerk.user@intra.sanctuary");
-            startActivity(nextIntent);
-            finish();
         }
     }
 
@@ -124,28 +105,68 @@ public class WelcomeAuthActivity extends AppCompatActivity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        handleDeepLink(intent);
+        Uri callbackUri = intent == null ? null : intent.getData();
+        Log.d("ClerkHostedAuth", "onNewIntent callback received=" + (callbackUri != null)
+                + (callbackUri == null ? "" : ", scheme=" + callbackUri.getScheme() + ", host=" + callbackUri.getHost()));
+        if (callbackUri != null && "clerk".equals(callbackUri.getScheme())) {
+            ClerkAuthBridge.handleCallback(this, callbackUri);
+        } else {
+            handleDeepLink(intent);
+        }
     }
 
     private void handleDeepLink(Intent intent) {
         if (intent == null) return;
         Uri uri = intent.getData();
         if (uri != null && "intra".equals(uri.getScheme())) {
-            String sessionId = uri.getQueryParameter("session_id");
+            String sessionId = uri.getQueryParameter("__clerk_created_session");
+            if (sessionId == null || sessionId.isEmpty()) sessionId = uri.getQueryParameter("session_id");
             String userId = uri.getQueryParameter("user_id");
             String email = uri.getQueryParameter("email");
+            String status = uri.getQueryParameter("__clerk_status");
+            Log.d("ClerkHostedAuth", "Deep link parsed; status=" + status + ", sessionPresent="
+                    + (sessionId != null && !sessionId.isEmpty()));
+            if (sessionId == null || sessionId.isEmpty()) {
+                Toast.makeText(this, "Clerk did not return an authenticated session. Please try signing in again.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            final String accountEmail = email == null ? "" : email;
+            completeLegacyClerkSession(sessionId, accountEmail);
+        }
+    }
 
-            if (userId == null || userId.isEmpty()) userId = "user_clerk_" + System.currentTimeMillis();
-            if (sessionId == null || sessionId.isEmpty()) sessionId = "sess_" + System.currentTimeMillis();
-            if (email == null || email.isEmpty()) email = "clerk.user@intra.sanctuary";
+    private void completeLegacyClerkSession(String sessionId, String emailHint) {
+        completeClerkSession(sessionId, null, emailHint);
+    }
 
-            authManager.saveSession(userId, sessionId, email, null);
-            Toast.makeText(this, "Authentication Successful!", Toast.LENGTH_SHORT).show();
+    private void completeClerkSession(String sessionId, String supabaseToken, String emailHint) {
+        completeClerkSession(sessionId, supabaseToken, null, emailHint);
+    }
 
-            Intent nextIntent = new Intent(this, OnboardingAgeGenderActivity.class);
-            nextIntent.putExtra("EXTRA_EMAIL", email);
-            startActivity(nextIntent);
-            finish();
+    private void completeClerkSession(String sessionId, String supabaseToken, String clerkSessionToken, String emailHint) {
+        AuthManager.AuthCallback callback = new AuthManager.AuthCallback() {
+            @Override public void onSuccess(String verifiedUserId, String token) {
+                runOnUiThread(() -> {
+                    Toast.makeText(WelcomeAuthActivity.this, "Authentication successful.", Toast.LENGTH_SHORT).show();
+                    Intent nextIntent = new Intent(WelcomeAuthActivity.this, OnboardingAgeGenderActivity.class);
+                    String signedInEmail = authManager.getEmail();
+                    nextIntent.putExtra("EXTRA_EMAIL", signedInEmail == null || signedInEmail.isEmpty()
+                            ? emailHint : signedInEmail);
+                    startActivity(nextIntent);
+                    finish();
+                });
+            }
+            @Override public void onVerificationRequired(String identifier, String signUpId) { }
+            @Override public void onError(String errorMessage) {
+                runOnUiThread(() -> Toast.makeText(WelcomeAuthActivity.this, errorMessage, Toast.LENGTH_LONG).show());
+            }
+        };
+        if (supabaseToken == null) {
+            authManager.completeHostedSession(sessionId, emailHint, callback);
+        } else if (clerkSessionToken != null) {
+            authManager.completeHostedSession(sessionId, emailHint, supabaseToken, clerkSessionToken, callback);
+        } else {
+            authManager.completeHostedSession(sessionId, emailHint, supabaseToken, callback);
         }
     }
 
@@ -158,6 +179,5 @@ public class WelcomeAuthActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (logoRotationAnim != null) logoRotationAnim.cancel();
     }
 }

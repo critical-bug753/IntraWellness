@@ -4,7 +4,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.util.Base64;
+import android.util.Log;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 import com.google.gson.Gson;
@@ -31,6 +34,7 @@ public class AuthManager {
     private static final String KEY_ACCOUNT_CREATED_AT = "account_created_at";
 
     private final SharedPreferences prefs;
+    private final Context appContext;
     private final Gson gson = new Gson();
 
     public interface AuthCallback {
@@ -45,17 +49,22 @@ public class AuthManager {
     }
 
     public AuthManager(Context context) {
-        this.prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        this.appContext = context.getApplicationContext();
+        this.prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
     public boolean isLoggedIn() {
         if (prefs == null) return false;
         String uid = getUserId();
-        return uid != null && !uid.isEmpty();
+        // Demo mode is intentionally local-only. Real sessions must have a user JWT.
+        if (uid != null && uid.startsWith("guest-user-")) return true;
+        return getTokenSubject(getStoredAccessToken()) != null;
     }
 
     public String getUserId() {
-        return prefs != null ? prefs.getString(KEY_USER_ID, null) : null;
+        if (prefs == null) return null;
+        String subject = getTokenSubject(getStoredAccessToken());
+        return subject != null ? subject : prefs.getString(KEY_USER_ID, null);
     }
 
     public String getEmail() {
@@ -76,9 +85,54 @@ public class AuthManager {
     }
 
     public String getAccessToken() {
-        if (prefs == null) return SupabaseConfig.SUPABASE_ANON_KEY;
+        String token = getStoredAccessToken();
+        return token != null ? token : SupabaseConfig.SUPABASE_ANON_KEY;
+    }
+
+    /** Persist a refreshed Clerk JWT only when it still belongs to the signed-in account. */
+    public boolean updateAccessToken(String token) {
+        String tokenUserId = getTokenSubject(token);
+        String currentUserId = getUserId();
+        if (prefs == null || tokenUserId == null || currentUserId == null
+                || !currentUserId.equals(tokenUserId)) {
+            return false;
+        }
+        prefs.edit().putString(KEY_JWT_TOKEN, token).apply();
+        return true;
+    }
+
+    /** Save the Clerk-native email and sync it to the user's Supabase profile row. */
+    public void updateAccountEmail(String email) {
+        if (prefs == null || email == null || email.trim().isEmpty()) return;
+        String normalizedEmail = email.trim();
+        prefs.edit().putString(KEY_EMAIL, normalizedEmail).apply();
+        com.intra.wellness.utils.ProfileHelper.syncProfileToSupabase(
+                getUserId(), normalizedEmail,
+                com.intra.wellness.utils.ProfileHelper.getUserName(appContext),
+                null, getAccessToken());
+    }
+
+    @Nullable
+    private String getStoredAccessToken() {
+        if (prefs == null) return null;
         String token = prefs.getString(KEY_JWT_TOKEN, null);
-        return (token != null && !token.isEmpty()) ? token : SupabaseConfig.SUPABASE_ANON_KEY;
+        return token != null && !token.isEmpty() && !token.equals(SupabaseConfig.SUPABASE_ANON_KEY) ? token : null;
+    }
+
+    @Nullable
+    public static String getTokenSubject(@Nullable String token) {
+        if (token == null) return null;
+        String[] parts = token.split("\\.");
+        if (parts.length != 3) return null;
+        try {
+            byte[] payload = Base64.decode(parts[1], Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+            JsonObject claims = new Gson().fromJson(new String(payload, java.nio.charset.StandardCharsets.UTF_8), JsonObject.class);
+            if (claims == null || !claims.has("sub") || claims.get("sub").isJsonNull()) return null;
+            String subject = claims.get("sub").getAsString().trim();
+            return subject.isEmpty() ? null : subject;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     public void saveSession(String userId, String sessionId, String email, String jwtToken) {
@@ -104,7 +158,11 @@ public class AuthManager {
      * Start Google OAuth Flow using Clerk
      */
     public void startGoogleOAuth(Context context) {
-        String authUrl = ClerkConfig.CLERK_HOSTED_PORTAL_URL + "?redirect_url=intra://auth-callback";
+        String authUrl = Uri.parse(ClerkConfig.CLERK_HOSTED_PORTAL_URL)
+                .buildUpon()
+                .appendQueryParameter("redirect_url", "clerk://com.intra.wellness.callback")
+                .build()
+                .toString();
         try {
             CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder()
                     .setShowTitle(true)
@@ -230,7 +288,11 @@ public class AuthManager {
                         String userId = resObj.has("created_user_id") && !resObj.get("created_user_id").isJsonNull() ? resObj.get("created_user_id").getAsString() : "user_" + System.currentTimeMillis();
 
                         saveSession(userId, sessionId, identifier, null);
-                        callback.onSuccess(userId, SupabaseConfig.SUPABASE_ANON_KEY);
+                        fetchSupabaseTokenAndComplete(sessionId, userId, identifier, new AuthCallback() {
+                            @Override public void onSuccess(String verifiedUserId, String token) { callback.onSuccess(verifiedUserId, token); }
+                            @Override public void onVerificationRequired(String ignoredIdentifier, String ignoredSignUpId) { }
+                            @Override public void onError(String message) { callback.onError(message); }
+                        });
                         return;
                     }
 
@@ -338,7 +400,8 @@ public class AuthManager {
         SupabaseConfig.getClient().newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                callback.onSuccess(userId, SupabaseConfig.SUPABASE_ANON_KEY);
+                Log.e("ClerkHostedAuth", "Token exchange network failure", e);
+                callback.onError("Signed in, but the secure session token could not be loaded. Please retry.");
             }
 
             @Override
@@ -346,14 +409,103 @@ public class AuthManager {
                 String responseBody = response.body() != null ? response.body().string() : "";
                 try {
                     JsonObject respJson = gson.fromJson(responseBody, JsonObject.class);
-                    String jwt = (respJson != null && respJson.has("jwt")) ? respJson.get("jwt").getAsString() : SupabaseConfig.SUPABASE_ANON_KEY;
-                    saveSession(userId, sessionId, identifier, jwt);
-                    callback.onSuccess(userId, jwt);
+                    String jwt = (response.isSuccessful() && respJson != null && respJson.has("jwt") && !respJson.get("jwt").isJsonNull())
+                            ? respJson.get("jwt").getAsString() : null;
+                    String subject = getTokenSubject(jwt);
+                    Log.d("ClerkHostedAuth", "Token exchange HTTP " + response.code() + "; JWT present="
+                            + (jwt != null) + "; subject present=" + (subject != null));
+                    if (subject == null) {
+                        callback.onError("Signed in, but Clerk did not return a valid session token. Please retry.");
+                        return;
+                    }
+                    fetchClerkProfileAndComplete(subject, sessionId, identifier, jwt, null, callback);
                 } catch (Exception e) {
-                    callback.onSuccess(userId, SupabaseConfig.SUPABASE_ANON_KEY);
+                    callback.onError("Signed in, but the secure session token could not be read. Please retry.");
                 }
             }
         });
+    }
+
+    public void completeHostedSession(String sessionId, String identifier, AuthCallback callback) {
+        fetchSupabaseTokenAndComplete(sessionId, null, identifier, callback);
+    }
+
+    /** Complete hosted Clerk auth with the Supabase JWT issued by the Clerk SDK. */
+    public void completeHostedSession(String sessionId, String identifier, String supabaseJwt,
+                                      AuthCallback callback) {
+        completeHostedSession(sessionId, identifier, supabaseJwt, null, callback);
+    }
+
+    /** Complete hosted Clerk auth with separate tokens for Supabase data and Clerk profile lookup. */
+    public void completeHostedSession(String sessionId, String identifier, String supabaseJwt,
+                                      String clerkSessionJwt, AuthCallback callback) {
+        String userId = getTokenSubject(supabaseJwt);
+        if (userId == null) {
+            callback.onError("Clerk signed in, but returned an invalid Supabase session token.");
+            return;
+        }
+        fetchClerkProfileAndComplete(userId, sessionId, identifier, supabaseJwt, clerkSessionJwt, callback);
+    }
+
+    private void fetchClerkProfileAndComplete(String userId, String sessionId, String identifier,
+                                               String token, String clerkSessionToken, AuthCallback callback) {
+        Request request = new Request.Builder()
+                .url(ClerkConfig.CLERK_FRONTEND_API + "/me?_is_native=true")
+                .get()
+                .addHeader("Authorization", "Bearer " + (clerkSessionToken != null ? clerkSessionToken : token))
+                .addHeader("Accept", "application/json")
+                .build();
+        SupabaseConfig.getClient().newCall(request).enqueue(new Callback() {
+            @Override public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                completeWithFallbackIdentity(userId, sessionId, identifier, token, callback);
+            }
+
+            @Override public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                String body = response.body() == null ? "" : response.body().string();
+                String email = identifier != null && identifier.contains("@") ? identifier : "";
+                String name = "";
+                try {
+                    JsonObject root = gson.fromJson(body, JsonObject.class);
+                    JsonObject user = root != null && root.has("response") && root.get("response").isJsonObject()
+                            ? root.getAsJsonObject("response") : root;
+                    if (response.isSuccessful() && user != null) {
+                        String primaryEmailId = user.has("primary_email_address_id")
+                                ? user.get("primary_email_address_id").getAsString() : "";
+                        if (user.has("email_addresses") && user.get("email_addresses").isJsonArray()) {
+                            for (com.google.gson.JsonElement item : user.getAsJsonArray("email_addresses")) {
+                                if (!item.isJsonObject()) continue;
+                                JsonObject address = item.getAsJsonObject();
+                                if (email.isEmpty() || (address.has("id") && primaryEmailId.equals(address.get("id").getAsString()))) {
+                                    if (address.has("email_address")) email = address.get("email_address").getAsString();
+                                    if (!email.isEmpty()) break;
+                                }
+                            }
+                        }
+                        String first = user.has("first_name") && !user.get("first_name").isJsonNull() ? user.get("first_name").getAsString() : "";
+                        String last = user.has("last_name") && !user.get("last_name").isJsonNull() ? user.get("last_name").getAsString() : "";
+                        name = (first + " " + last).trim();
+                    }
+                } catch (Exception ignored) { }
+                completeWithIdentity(userId, sessionId, identifier, token, email, name, callback);
+            }
+        });
+    }
+
+    private void completeWithFallbackIdentity(String userId, String sessionId, String identifier,
+                                              String token, AuthCallback callback) {
+        String email = identifier != null && identifier.contains("@") ? identifier : "";
+        completeWithIdentity(userId, sessionId, identifier, token, email, "", callback);
+    }
+
+    private void completeWithIdentity(String userId, String sessionId, String identifier, String token,
+                                     String email, String name, AuthCallback callback) {
+        String savedEmail = email == null ? "" : email.trim();
+        saveSession(userId, sessionId, savedEmail, token);
+        if (!savedEmail.isEmpty() || !name.isEmpty()) {
+            com.intra.wellness.utils.ProfileHelper.syncProfileToSupabase(
+                    userId, savedEmail, name, null, token);
+        }
+        callback.onSuccess(userId, token);
     }
 
     private void parseClerkError(String responseBody, String identifier, String password, AuthCallback callback, boolean isSignUp) {

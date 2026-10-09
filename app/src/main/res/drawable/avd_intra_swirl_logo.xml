@@ -10,21 +10,41 @@
     <!-- Target 2: Outer Ribbon Loop (28-Second Smooth Clockwise Rotation) -->
     <target
         android:name="groupOuterSwirl"
-        android:animation="@animator/animator_swirl_clockwise_28s" />
+        android:animation="@animator/animator_swirl_outer_wobble_28s" />
+    <target
+        android:name="pathOuterThread"
+        android:animation="@animator/animator_path_outer_chase_8s" />
 
     <!-- Target 3: Middle Ribbon Loop (22-Second Counter-Clockwise Rotation) -->
     <target
         android:name="groupMidSwirl"
         android:animation="@animator/animator_swirl_counter_22s" />
+    <target
+        android:name="pathMidThread"
+        android:animation="@animator/animator_path_mid_chase_11s" />
 
     <!-- Target 4: Inner Swirl Loop (16-Second Faster Clockwise Rotation) -->
     <target
         android:name="groupInnerSwirl"
         android:animation="@animator/animator_swirl_inner_16s" />
+    <target
+        android:name="pathInnerThread"
+        android:animation="@animator/animator_path_inner_chase_7s" />
+
+    <!-- Independent orbital particles; each has a distinct path, speed, and direction -->
+    <target android:name="groupParticleAlpha" android:animation="@animator/animator_particle_alpha_orbit_9s" />
+    <target android:name="groupParticleBeta" android:animation="@animator/animator_particle_beta_orbit_13s" />
+    <target android:name="groupParticleGamma" android:animation="@animator/animator_particle_gamma_orbit_17s" />
+    <target android:name="groupParticleDelta" android:animation="@animator/animator_particle_delta_orbit_11s" />
 
     <!-- Target 5: Center Luminous Orb Radiance Pulse -->
     <target
         android:name="groupCenterOrb"
         android:animation="@animator/animator_center_orb_radiance_4s" />
+
+    <!-- Target 6: First resonance ripple expands and fades around the center orb -->
+    <target
+        android:name="groupRippleOne"
+        android:animation="@animator/animator_ripple_expand_fade_6s" />
 
 </animated-vector>

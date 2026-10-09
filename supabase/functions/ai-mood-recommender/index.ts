@@ -12,7 +12,8 @@ serve(async (req) => {
   }
 
   try {
-    const { csv_dimensions } = await req.json();
+    const requestBody = await req.json();
+    const { user_id, reflection_text } = requestBody;
     const apiKey = Deno.env.get("GEMINI_API_KEY");
 
     if (!apiKey) {
@@ -36,8 +37,14 @@ serve(async (req) => {
       "sleep",
       "hydration",
     ];
-    const metricValues = typeof csv_dimensions === "string"
-      ? csv_dimensions.split(",").map((value: string) => Number(value.trim()))
+    const metricValues = Array.isArray(requestBody.dimensions)
+      ? requestBody.dimensions.map((value: unknown) =>
+        typeof value === "number" ? value : Number.NaN
+      )
+      : typeof requestBody.csv_dimensions === "string"
+      ? requestBody.csv_dimensions.split(",").map((value: string) =>
+        Number(value.trim())
+      )
       : [];
     if (
       metricValues.length !== metricNames.length ||
@@ -48,7 +55,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           error:
-            "csv_dimensions must contain seven whole-number metrics from 1 to 10.",
+            "dimensions must contain seven ordered whole-number scores from 1 to 10.",
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -56,24 +63,127 @@ serve(async (req) => {
         },
       );
     }
+    if (
+      requestBody.dimension_names !== undefined &&
+      (!Array.isArray(requestBody.dimension_names) ||
+        JSON.stringify(requestBody.dimension_names) !==
+          JSON.stringify(metricNames))
+    ) {
+      return jsonResponse({
+        error: "dimension_names must use the supported seven-dimension order.",
+        expected_order: metricNames,
+      }, 400);
+    }
+    if (
+      typeof requestBody.csv_dimensions === "string" &&
+      requestBody.csv_dimensions.split(",").map((value: string) =>
+          Number(value.trim())
+        ).join(",") !== metricValues.join(",")
+    ) {
+      return jsonResponse({
+        error:
+          "csv_dimensions and dimensions must contain the same ordered values.",
+      }, 400);
+    }
     const metrics = Object.fromEntries(
       metricNames.map((name, index) => [name, metricValues[index]]),
     );
+    if (
+      typeof user_id !== "string" || user_id.trim().length < 2 ||
+      user_id.length > 255
+    ) {
+      return jsonResponse({
+        error: "A valid user_id is required to save the check-in.",
+      }, 400);
+    }
+    const authorization = req.headers.get("Authorization");
+    const authenticatedUserId = jwtSubject(authorization);
+    if (!authenticatedUserId || authenticatedUserId !== user_id) {
+      return jsonResponse({
+        error: "The authenticated user does not match user_id.",
+      }, 403);
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!supabaseUrl || !supabaseAnonKey || !authorization) {
+      return jsonResponse(
+        { error: "Supabase storage is not configured." },
+        500,
+      );
+    }
+
+    const csvDimensions = metricValues.join(",");
+    const checkinResponse = await fetch(
+      `${supabaseUrl}/rest/v1/daily_checkins?select=id`,
+      {
+        method: "POST",
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: authorization,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify([{
+          user_id,
+          csv_dimensions: csvDimensions,
+          dimensions: metricValues,
+          dimension_names: metricNames,
+          reflection_text: typeof reflection_text === "string"
+            ? reflection_text.slice(0, 2000)
+            : null,
+        }]),
+      },
+    );
+    const checkinResponseText = await checkinResponse.text();
+    let checkinResponseBody: any = null;
+    try {
+      checkinResponseBody = checkinResponseText
+        ? JSON.parse(checkinResponseText)
+        : null;
+    } catch {
+      checkinResponseBody = null;
+    }
+    const checkinRows = checkinResponse.ok ? checkinResponseBody : null;
+    const checkinId =
+      Array.isArray(checkinRows) && typeof checkinRows[0]?.id === "string"
+        ? checkinRows[0].id
+        : null;
+    if (!checkinResponse.ok || !checkinId) {
+      console.error(
+        "Could not persist daily check-in",
+        checkinResponse.status,
+        checkinResponseBody ?? checkinResponseText.slice(0, 500),
+      );
+      return jsonResponse(
+        {
+          error: "The daily check-in could not be saved.",
+          database_status: checkinResponse.status,
+          database_code: typeof checkinResponseBody?.code === "string"
+            ? checkinResponseBody.code
+            : undefined,
+          database_message: typeof checkinResponseBody?.message === "string"
+            ? checkinResponseBody.message.slice(0, 240)
+            : undefined,
+        },
+        502,
+      );
+    }
 
     const systemPrompt =
       `You are Intra's supportive wellness check-in practice planner. Analyze these seven 1-10 metrics: ${
         JSON.stringify(metrics)
       }.
 
-Available in-app practices (choose only from this catalog):
-- ANXIETY_BREATHE: guided 4-7-8 breathing for elevated anxiety.
-- STRESS_GROUNDING: sensory grounding paired with slow breathing for elevated anxiety and tension.
-- ENERGY_BOOST: a gentle five-minute micro-task for low physical energy or poor sleep.
-- FOCUS_TIMER: a five-minute single-task focus session for low focus and clarity.
-- HYDRATION_RITUAL: mindful water-glass logging for low hydration.
-- MOOD_REFLECT: a private reflection for low happiness or difficulty with food and nutrition.
+Available practices from the Practices page (choose only from this catalog):
+- BREATHING: “Breathe, Calm, Repeat” guided breathing; recommend for anxiety or tension.
+- MEDITATION: “5 Minutes Meditate” guided five-minute settling practice; recommend for focus, sleep, or overload.
+- WALKING: “Walking” gentle movement practice; recommend for low energy or to reset attention.
+- MIRA_CALL: “MIRA” voice companion; recommend for a supportive spoken check-in.
+- MENTHRA_CHAT: “MENTHRA” chat companion; recommend for reflection, low happiness, or food/nutrition concerns.
+- ALARM: “Alarm” reminder setup; recommend only when a gentle routine or hydration reminder would help.
 
-Return a prioritized plan of one to three distinct, relevant practices, not every practice by default. A score of 8-10 in anxiety_tension is an urgent support need; a score of 1-3 in happiness, physical_energy, focus_clarity, food_nutrition, sleep, or hydration is a strong support need. Address the strongest need first. Use contiguous priority numbers starting at 1, where 1 is the first and highest priority, and order the array by ascending priority. Combine low happiness and food_nutrition needs into one MOOD_REFLECT action. If no metric stands out, offer one MOOD_REFLECT action as a gentle check-in.
+Return a prioritized plan of one to three distinct, relevant practices, not every practice by default. A score of 8-10 in anxiety_tension is an urgent support need; a score of 1-3 in happiness, physical_energy, focus_clarity, food_nutrition, sleep, or hydration is a strong support need. Address the strongest need first. Use contiguous priority numbers starting at 1, where 1 is the first and highest priority, and order the array by ascending priority. Do not recommend a practice outside the listed Practices page. Use MENTHRA_CHAT or MIRA_CALL for supportive check-ins where no direct practice fits. If no metric stands out, offer one MENTHRA_CHAT action as a gentle check-in.
 
 Each practice must have a concise title, identify the metric need it addresses, and give a short, actionable invitation consistent with that in-app activity. Also choose one real, calming or focus-oriented YouTube music video that fits the plan and return its canonical watch URL (https://www.youtube.com/watch?v=VIDEO_ID). Do not invent an ID; use a well-known video only when you are confident the URL is valid. The top-level identified_issue and remedy should summarize the prioritized plan. Do not diagnose, promise a health outcome, or invent practice types. Set color_state to exactly one of flourishing, calm, steady, tender, sleepy.`;
 
@@ -107,12 +217,12 @@ Each practice must have a concise title, identify the metric need it addresses, 
                   practice_type: {
                     type: "STRING",
                     enum: [
-                      "ANXIETY_BREATHE",
-                      "STRESS_GROUNDING",
-                      "ENERGY_BOOST",
-                      "FOCUS_TIMER",
-                      "HYDRATION_RITUAL",
-                      "MOOD_REFLECT",
+                      "BREATHING",
+                      "MEDITATION",
+                      "WALKING",
+                      "MIRA_CALL",
+                      "MENTHRA_CHAT",
+                      "ALARM",
                     ],
                   },
                 },
@@ -205,14 +315,14 @@ Each practice must have a concise title, identify the metric need it addresses, 
     const songUrl = normalizeYouTubeUrl(aiResponse.youtube_song_url);
     // Music is optional; a bad or unavailable link should not invalidate a check-in.
     aiResponse.youtube_song_url = songUrl ?? "";
-    const allowedPracticeTypes = new Set([
-      "ANXIETY_BREATHE",
-      "STRESS_GROUNDING",
-      "ENERGY_BOOST",
-      "FOCUS_TIMER",
-      "HYDRATION_RITUAL",
-      "MOOD_REFLECT",
-    ]);
+    const practiceCatalog: Record<string, string> = {
+      BREATHING: "Breathe, Calm, Repeat",
+      MEDITATION: "5 Minutes Meditate",
+      WALKING: "Walking",
+      MIRA_CALL: "MIRA",
+      MENTHRA_CHAT: "MENTHRA",
+      ALARM: "Alarm",
+    };
     if (!Array.isArray(aiResponse.practices)) {
       return new Response(
         JSON.stringify({
@@ -229,7 +339,7 @@ Each practice must have a concise title, identify the metric need it addresses, 
     aiResponse.practices = aiResponse.practices
       .filter((practice: any) => {
         if (
-          !allowedPracticeTypes.has(practice?.practice_type) ||
+          !Object.hasOwn(practiceCatalog, practice?.practice_type) ||
           seenPracticeTypes.has(practice.practice_type)
         ) return false;
         seenPracticeTypes.add(practice.practice_type);
@@ -242,6 +352,15 @@ Each practice must have a concise title, identify the metric need it addresses, 
       .map((practice: any, index: number) => ({
         ...practice,
         priority: index + 1,
+        title: practiceCatalog[practice.practice_type],
+        issue: String(
+          practice.issue ?? aiResponse.identified_issue ??
+            "Daily wellness check-in",
+        ).slice(0, 240),
+        remedy: String(
+          practice.remedy ?? aiResponse.remedy ??
+            "Open this practice for a gentle next step.",
+        ).slice(0, 500),
       }));
     if (aiResponse.practices.length === 0) {
       return new Response(
@@ -255,17 +374,108 @@ Each practice must have a concise title, identify the metric need it addresses, 
       );
     }
 
-    return new Response(JSON.stringify(aiResponse), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 200,
-    });
+    aiResponse.checkin_id = checkinId;
+    const stateHex: Record<string, string> = {
+      flourishing: "#10B981",
+      calm: "#06B6D4",
+      steady: "#2563EB",
+      tender: "#F97316",
+      sleepy: "#8B5CF6",
+    };
+    const firstPractice = aiResponse.practices[0];
+    const recommendationResponse = await fetch(
+      `${supabaseUrl}/rest/v1/ai_recommendations`,
+      {
+        method: "POST",
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: authorization,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify([{
+          user_id,
+          checkin_id: checkinId,
+          treatment_title: firstPractice.title,
+          treatment_description: firstPractice.remedy,
+          treatment_type: firstPractice.practice_type,
+          music_track_suggestion: aiResponse.youtube_song_url || "",
+          identified_issue: String(
+            aiResponse.identified_issue ?? "Daily wellness check-in",
+          ).slice(0, 500),
+          remedy: String(aiResponse.remedy ?? firstPractice.remedy).slice(
+            0,
+            1000,
+          ),
+          practice_actions: aiResponse.practices,
+          color_state: aiResponse.color_state,
+          youtube_song_url: aiResponse.youtube_song_url,
+        }]),
+      },
+    );
+    if (!recommendationResponse.ok) {
+      console.error(
+        "Could not persist AI recommendation",
+        recommendationResponse.status,
+        await recommendationResponse.text(),
+      );
+      return jsonResponse(
+        { error: "The recommendation could not be saved." },
+        502,
+      );
+    }
+
+    await fetch(
+      `${supabaseUrl}/rest/v1/daily_checkins?id=eq.${
+        encodeURIComponent(checkinId)
+      }`,
+      {
+        method: "PATCH",
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: authorization,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          ai_color_hex: stateHex[aiResponse.color_state] ?? "#10B981",
+          ai_mood_gist: String(
+            aiResponse.identified_issue ?? "Daily wellness check-in",
+          ).slice(0, 240),
+        }),
+      },
+    );
+
+    return jsonResponse(aiResponse, 200);
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
-    });
+    console.error("AI check-in processing failed", error);
+    return jsonResponse(
+      { error: "Unable to process this check-in right now." },
+      500,
+    );
   }
 });
+
+function jsonResponse(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    status,
+  });
+}
+
+function jwtSubject(authorization: string | null): string | null {
+  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) return null;
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const decoded = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    const claims = JSON.parse(decoded);
+    return typeof claims.sub === "string" ? claims.sub : null;
+  } catch {
+    return null;
+  }
+}
 
 function normalizeYouTubeUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
