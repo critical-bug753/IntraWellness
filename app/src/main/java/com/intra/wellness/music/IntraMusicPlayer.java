@@ -552,7 +552,7 @@ public final class IntraMusicPlayer {
                 wakeLock.acquire(12 * 60 * 60 * 1000L);
             }
 
-            Notification n = buildNotification();
+            Notification n = buildNotification(null);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(KEEP_ALIVE_NOTIFICATION_ID, n,
                         ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -575,7 +575,7 @@ public final class IntraMusicPlayer {
             }
         }
 
-        private Notification buildNotification() {
+        private Notification buildNotification(android.graphics.Bitmap largeIcon) {
             IntraMusicPlayer player = IntraMusicPlayer.getInstance();
             YouTubeTrack track = player.getCurrentTrack();
             boolean playing = player.isPlaying();
@@ -592,7 +592,7 @@ public final class IntraMusicPlayer {
 
             int icon = playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
 
-            return new NotificationCompat.Builder(this, KEEP_ALIVE_CHANNEL_ID)
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, KEEP_ALIVE_CHANNEL_ID)
                     .setContentTitle(track != null ? track.getTitle() : "Intra Music")
                     .setContentText(track != null ? track.getArtist() : "Streaming...")
                     .setSmallIcon(android.R.drawable.ic_media_play)
@@ -605,8 +605,13 @@ public final class IntraMusicPlayer {
                     .addAction(android.R.drawable.ic_media_next, "Next", nextPi)
                     .setStyle(new MediaStyle()
                             .setShowActionsInCompactView(0, 1, 2)
-                            .setMediaSession(mediaSession.getSessionToken()))
-                    .build();
+                            .setMediaSession(mediaSession.getSessionToken()));
+                            
+            if (largeIcon != null) {
+                builder.setLargeIcon(largeIcon);
+            }
+            
+            return builder.build();
         }
 
         private void updateMediaSession() {
@@ -650,7 +655,7 @@ public final class IntraMusicPlayer {
                 }
             }
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (nm != null) nm.notify(KEEP_ALIVE_NOTIFICATION_ID, buildNotification());
+            if (nm != null) nm.notify(KEEP_ALIVE_NOTIFICATION_ID, buildNotification(null));
             updateMediaSession();
             return START_STICKY;
         }
@@ -664,7 +669,22 @@ public final class IntraMusicPlayer {
             serviceHandler.post(() -> {
                 updateMediaSession();
                 NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                if (nm != null) nm.notify(KEEP_ALIVE_NOTIFICATION_ID, buildNotification());
+                if (nm != null) {
+                    Notification baseNotif = buildNotification(null);
+                    nm.notify(KEEP_ALIVE_NOTIFICATION_ID, baseNotif);
+                    
+                    YouTubeTrack track = IntraMusicPlayer.getInstance().getCurrentTrack();
+                    if (track != null && track.getThumbnail() != null) {
+                        com.bumptech.glide.Glide.with(this).asBitmap().load(track.getThumbnail()).into(new com.bumptech.glide.request.target.CustomTarget<android.graphics.Bitmap>() {
+                            @Override
+                            public void onResourceReady(@androidx.annotation.NonNull android.graphics.Bitmap resource, @androidx.annotation.Nullable com.bumptech.glide.request.transition.Transition<? super android.graphics.Bitmap> transition) {
+                                nm.notify(KEEP_ALIVE_NOTIFICATION_ID, buildNotification(resource));
+                            }
+                            @Override
+                            public void onLoadCleared(@androidx.annotation.Nullable android.graphics.drawable.Drawable placeholder) {}
+                        });
+                    }
+                }
             });
         }
 

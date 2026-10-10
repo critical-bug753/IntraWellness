@@ -56,11 +56,12 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
 
         TextInputLayout tilSearch = findViewById(R.id.tilSearchMusic);
         TextInputEditText etSearch = findViewById(R.id.etSearchMusic);
+        View btnSearch = findViewById(R.id.btnTriggerSearchMusic);
 
-        if (tilSearch != null) {
-            tilSearch.setEndIconOnClickListener(v -> {
+        if (btnSearch != null) {
+            btnSearch.setOnClickListener(v -> {
                 HapticHelper.performTactileFeedback(v);
-                String query = etSearch.getText().toString();
+                String query = etSearch.getText() != null ? etSearch.getText().toString().trim() : "";
                 if (!query.isEmpty()) {
                     searchYouTubeFirst(query);
                 }

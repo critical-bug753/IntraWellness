@@ -64,10 +64,7 @@
                     app:boxCornerRadiusBottomStart="20dp"
                     app:boxCornerRadiusTopEnd="20dp"
                     app:boxCornerRadiusTopStart="20dp"
-                    app:boxStrokeColor="@color/intra_primary"
-                    app:endIconMode="custom"
-                    app:endIconDrawable="@drawable/ic_search_gentle"
-                    app:endIconTint="@color/intra_primary">
+                    app:boxStrokeColor="@color/intra_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etSearchMusic"
@@ -82,6 +79,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTriggerSearchMusic"
                     android:layout_width="wrap_content"
                     android:layout_height="52dp"
                     android:layout_marginStart="8dp"

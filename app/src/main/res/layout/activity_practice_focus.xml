@@ -13,6 +13,13 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <FrameLayout
+            android:id="@+id/youtubePlayerContainer"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:layout_gravity="center"
+            android:background="@android:color/black" />
+
         <ImageButton
             android:id="@+id/btnClosePractice"
             android:layout_width="44dp"
