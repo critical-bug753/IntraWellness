@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authorizeAIRequest } from "../_shared/ai-security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -89,6 +90,8 @@ serve(async (req: Request) => {
   }
 
   try {
+    const auth = await authorizeAIRequest(req, "ai-music-suggester");
+    if (auth instanceof Response) return auth;
     const query = await readQuery(req);
     if (!query || query.length > 160) {
       return json({ error: "Please provide a song query between 1 and 160 characters." }, 400);
@@ -138,10 +141,10 @@ serve(async (req: Request) => {
       let upstream: Response;
       try {
         upstream = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
             signal: AbortSignal.timeout(25_000),
             body: JSON.stringify(geminiPayload),
           },

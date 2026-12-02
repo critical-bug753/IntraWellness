@@ -6,7 +6,12 @@ if (localSecretsFile.exists()) {
     localSecretsFile.inputStream().use(localSecrets::load)
 }
 val youtubeApiKey = localSecrets.getProperty("YOUTUBE_API_KEY", "").trim()
-val escapedYoutubeApiKey = youtubeApiKey.replace("\\", "\\\\").replace("\"", "\\\"")
+val supabaseAnonKey = localSecrets.getProperty("SUPABASE_ANON_KEY", "").trim()
+val clerkPublishableKey = localSecrets.getProperty("CLERK_PUBLISHABLE_KEY", "").trim()
+fun escapeBuildConfigString(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"")
+val escapedYoutubeApiKey = escapeBuildConfigString(youtubeApiKey)
+val escapedSupabaseAnonKey = escapeBuildConfigString(supabaseAnonKey)
+val escapedClerkPublishableKey = escapeBuildConfigString(clerkPublishableKey)
 
 plugins {
     id("com.android.application")
@@ -24,6 +29,8 @@ android {
         versionCode = 1
         versionName = "1.0"
         buildConfigField("String", "YOUTUBE_API_KEY", "\"$escapedYoutubeApiKey\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$escapedSupabaseAnonKey\"")
+        buildConfigField("String", "CLERK_PUBLISHABLE_KEY", "\"$escapedClerkPublishableKey\"")
     }
 
     buildFeatures {

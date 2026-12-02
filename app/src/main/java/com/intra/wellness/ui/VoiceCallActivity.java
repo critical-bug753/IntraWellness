@@ -36,17 +36,12 @@ import com.intra.wellness.utils.HapticHelper;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
-import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.WebSocket;
 import okhttp3.WebSocketListener;
@@ -57,7 +52,6 @@ public class VoiceCallActivity extends AppCompatActivity {
     private static final int REQUEST_MIC = 811;
     private static final int INPUT_RATE = 16000;
     private static final int OUTPUT_RATE = 24000;
-    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
     // Use a clean client so OkHttp's body logger cannot print the short-lived Live token.
     private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
             .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
@@ -82,7 +76,6 @@ public class VoiceCallActivity extends AppCompatActivity {
     private MaterialButton muteButton;
     private MaterialButton speakerButton;
     private WebSocket socket;
-    private Call tokenCall;
     private AudioRecord recorder;
     private AudioTrack player;
     private AudioManager audioManager;
@@ -163,7 +156,8 @@ public class VoiceCallActivity extends AppCompatActivity {
                     showConnectionError("Your sign-in session expired. Please sign in again.");
                     return;
                 }
-                requestSessionTokenWithAuth(freshToken);
+                String csv = CheckinDatabaseHelper.getInstance(VoiceCallActivity.this).getLatestCsvDimensions();
+                connectLiveSession(freshToken, csv == null ? "" : csv);
             }
 
             @Override public void onFailure(String message) {
@@ -175,73 +169,20 @@ public class VoiceCallActivity extends AppCompatActivity {
         });
     }
 
-    private void requestSessionTokenWithAuth(String authToken) {
-        JSONObject payload = new JSONObject();
-        try {
-            payload.put("checkin_csv", CheckinDatabaseHelper.getInstance(this).getLatestCsvDimensions());
-        } catch (Exception ignored) {}
-        Request request = new Request.Builder()
-                .url(SupabaseConfig.SUPABASE_BASE_URL + "/functions/v1/voice-session-token")
-                .header("Authorization", "Bearer " + authToken)
-                .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
-                .post(RequestBody.create(payload.toString(), JSON))
-                .build();
-        tokenCall = CLIENT.newCall(request);
-        tokenCall.enqueue(new Callback() {
-            @Override public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                runOnUiThread(() -> showConnectionError("Couldn’t reach the voice service. Check your connection and try again."));
-            }
-            @Override public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                String body = response.body() == null ? "" : response.body().string();
-                if (!response.isSuccessful()) {
-                    android.util.Log.e("IntraVoice", "Token request HTTP " + response.code() + ": " + body);
-                    String failure = "Voice setup failed (HTTP " + response.code() + ").";
-                    try {
-                        JSONObject error = new JSONObject(body);
-                        if (error.has("provider_http_status")) {
-                            failure += " Gemini returned " + error.optInt("provider_http_status")
-                                    + " (" + error.optString("provider_status", "UNKNOWN") + ").";
-                        } else if (response.code() == 404) {
-                            failure = "The voice service is not deployed yet (HTTP 404).";
-                        } else if (response.code() == 401 || response.code() == 403) {
-                            failure = "The voice service rejected this session (HTTP " + response.code() + ").";
-                        }
-                    } catch (Exception ignored) {}
-                    String visibleFailure = failure;
-                    runOnUiThread(() -> showConnectionError(visibleFailure));
-                    return;
-                }
-                try {
-                    String token = new JSONObject(body).getString("token");
-                    runOnUiThread(() -> connectLiveSession(token));
-                } catch (Exception e) {
-                    runOnUiThread(() -> showConnectionError("The voice service returned an invalid session."));
-                }
-            }
-        });
-    }
-
-    private void connectLiveSession(String token) {
+    private void connectLiveSession(String authToken, String checkinCsv) {
         if (ended || isFinishing()) return;
         try {
-            // Gemini accepts ephemeral tokens through the Token authorization scheme.
-            // Keeping it out of the URL also avoids query encoding edge cases and URL logs.
             Request request = new Request.Builder()
-                    .url("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained")
-                    .header("Authorization", "Token " + token)
+                    .url(SupabaseConfig.SUPABASE_BASE_URL.replace("https://", "wss://") + "/functions/v1/voice-ai-relay")
+                    .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
+                    .header("Sec-WebSocket-Protocol", "intra-wellness-ai, bearer." + authToken)
                     .build();
             socket = CLIENT.newWebSocket(request, new WebSocketListener() {
                 @Override public void onOpen(@NonNull WebSocket webSocket, @NonNull Response response) {
                     try {
-                        JSONObject setup = new JSONObject();
-                        JSONObject config = new JSONObject().put("responseModalities", new JSONArray().put("AUDIO"));
-                        setup.put("setup", new JSONObject()
-                                .put("model", "models/gemini-3.8-live")
-                                .put("generationConfig", config)
-                                .put("inputAudioTranscription", new JSONObject())
-                                .put("outputAudioTranscription", new JSONObject()));
+                        JSONObject setup = new JSONObject().put("intra_init", new JSONObject().put("checkin_csv", checkinCsv));
                         if (!webSocket.send(setup.toString())) {
-                            showConnectionError("Couldn’t send setup to Gemini. Please try again.");
+                            showConnectionError("Couldn’t initialize the voice session. Please try again.");
                             return;
                         }
                         mainHandler.postDelayed(setupTimeout, 15_000);
@@ -484,7 +425,6 @@ public class VoiceCallActivity extends AppCompatActivity {
         if (haloPulseY != null) haloPulseY.cancel();
         mainHandler.removeCallbacks(setupTimeout);
         running.set(false);
-        if (tokenCall != null) tokenCall.cancel();
         if (socket != null) socket.close(1000, "Call ended");
         if (recordingThread != null) recordingThread.interrupt();
         try { if (recorder != null) { recorder.stop(); recorder.release(); } } catch (Exception ignored) {}

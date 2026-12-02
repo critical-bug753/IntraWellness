@@ -1,0 +1,18 @@
+project_id = "txihgtzhiovkkrqjziwf"
+
+# These handlers verify Clerk RS256 sessions and the ALLOWED_USERS list themselves.
+# The voice relay carries its session in a WebSocket subprotocol, not Authorization.
+[functions.ai-mood-recommender]
+verify_jwt = false
+
+[functions.ai-music-suggester]
+verify_jwt = false
+
+[functions.chat-guide]
+verify_jwt = false
+
+[functions.voice-session-token]
+verify_jwt = false
+
+[functions.voice-ai-relay]
+verify_jwt = false

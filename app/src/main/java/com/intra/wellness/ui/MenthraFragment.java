@@ -17,6 +17,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.intra.wellness.R;
+import com.intra.wellness.auth.ClerkAuthBridge;
 import com.intra.wellness.data.CheckinDatabaseHelper;
 import com.intra.wellness.models.ChatGuideResponse;
 import com.intra.wellness.models.ChatMessage;
@@ -148,12 +149,27 @@ public class MenthraFragment extends CoreTabFragment {
             setRequestInFlight(false);
             return;
         }
-        Request request = new Request.Builder()
-                .url(SupabaseConfig.SUPABASE_BASE_URL + "/functions/v1/chat-guide")
-                .header("Authorization", "Bearer " + SupabaseConfig.SUPABASE_ANON_KEY)
-                .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
-                .header("Content-Type", "application/json")
-                .post(RequestBody.create(json.toString(), JSON)).build();
+        FragmentActivity host = getActivity();
+        if (host == null) { finishWithError(pendingPosition, "Please sign in and try again."); return; }
+        RequestBody body = RequestBody.create(json.toString(), JSON);
+        ClerkAuthBridge.refreshClerkSessionToken(host, new ClerkAuthBridge.TokenCallback() {
+            @Override public void onTokenReady(String token) {
+                if (!canUpdateUi()) return;
+                Request request = new Request.Builder()
+                        .url(SupabaseConfig.SUPABASE_BASE_URL + "/functions/v1/chat-guide")
+                        .header("Authorization", "Bearer " + token)
+                        .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
+                        .header("Content-Type", "application/json")
+                        .post(body).build();
+                enqueueChatRequest(request, pendingPosition);
+            }
+            @Override public void onFailure(String message) {
+                runOnHost(() -> finishWithError(pendingPosition, "Your sign-in session expired. Please sign in again."));
+            }
+        });
+    }
+
+    private void enqueueChatRequest(Request request, int pendingPosition) {
         activeCall = CHAT_CLIENT.newCall(request);
         activeCall.enqueue(new Callback() {
             @Override public void onFailure(@NonNull Call call, @NonNull IOException error) {

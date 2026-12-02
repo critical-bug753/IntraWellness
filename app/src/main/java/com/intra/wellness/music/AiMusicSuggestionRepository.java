@@ -2,12 +2,14 @@ package com.intra.wellness.music;
 
 import android.os.Handler;
 import android.os.Looper;
+import androidx.fragment.app.FragmentActivity;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.intra.wellness.network.SupabaseConfig;
+import com.intra.wellness.auth.ClerkAuthBridge;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -43,14 +45,21 @@ public final class AiMusicSuggestionRepository {
         void onError(String message);
     }
 
-    public static void suggest(String query, CallbackResult callback) {
+    public static void suggest(FragmentActivity activity, String query, CallbackResult callback) {
+        ClerkAuthBridge.refreshClerkSessionToken(activity, new ClerkAuthBridge.TokenCallback() {
+            @Override public void onTokenReady(String token) { sendRequest(query, token, callback); }
+            @Override public void onFailure(String message) { MAIN.post(() -> callback.onError("Please sign in again to get recommendations.")); }
+        });
+    }
+
+    private static void sendRequest(String query, String token, CallbackResult callback) {
         try {
             JsonObject body = new JsonObject();
             body.addProperty("query", query == null ? "" : query.trim());
             Request request = new Request.Builder()
                     .url(FUNCTION_URL)
                     .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
-                    .header("Authorization", "Bearer " + SupabaseConfig.SUPABASE_ANON_KEY)
+                    .header("Authorization", "Bearer " + token)
                     .header("Accept", "application/json")
                     .post(RequestBody.create(body.toString(), JSON))
                     .build();

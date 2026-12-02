@@ -16,6 +16,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.intra.wellness.data.CheckinDatabaseHelper;
+import com.intra.wellness.auth.ClerkAuthBridge;
 import com.intra.wellness.R;
 import com.intra.wellness.models.ChatGuideResponse;
 import com.intra.wellness.models.ChatMessage;
@@ -190,13 +191,24 @@ public class ChatbotActivity extends AppCompatActivity {
         }
 
         RequestBody body = RequestBody.create(json.toString(), JSON);
-        Request request = new Request.Builder()
-                .url(SupabaseConfig.SUPABASE_BASE_URL + "/functions/v1/chat-guide")
-                .header("Authorization", "Bearer " + SupabaseConfig.SUPABASE_ANON_KEY)
-                .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
-                .header("Content-Type", "application/json")
-                .post(body)
-                .build();
+        ClerkAuthBridge.refreshClerkSessionToken(this, new ClerkAuthBridge.TokenCallback() {
+            @Override public void onTokenReady(String token) {
+                if (isFinishing() || isDestroyed()) return;
+                Request request = new Request.Builder()
+                        .url(SupabaseConfig.SUPABASE_BASE_URL + "/functions/v1/chat-guide")
+                        .header("Authorization", "Bearer " + token)
+                        .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
+                        .header("Content-Type", "application/json")
+                        .post(body).build();
+                enqueueChatRequest(request, pendingPosition);
+            }
+            @Override public void onFailure(String message) {
+                runOnUiThread(() -> finishWithError(pendingPosition, "Your sign-in session expired. Please sign in again."));
+            }
+        });
+    }
+
+    private void enqueueChatRequest(Request request, int pendingPosition) {
 
         activeCall = CHAT_CLIENT.newCall(request);
         activeCall.enqueue(new Callback() {

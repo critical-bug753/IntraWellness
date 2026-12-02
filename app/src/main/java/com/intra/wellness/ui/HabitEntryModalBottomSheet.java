@@ -109,13 +109,9 @@ public class HabitEntryModalBottomSheet extends BottomSheetDialogFragment {
 
     private void fetchRemedyFromBackend(int[] metrics) {
         if (!isAdded() || authManager == null) return;
-        ClerkAuthBridge.refreshSupabaseToken(requireActivity(), new ClerkAuthBridge.TokenCallback() {
+        ClerkAuthBridge.refreshClerkSessionToken(requireActivity(), new ClerkAuthBridge.TokenCallback() {
             @Override public void onTokenReady(String token) {
                 if (!isAdded()) return;
-                if (!authManager.updateAccessToken(token)) {
-                    resetSaveButton("Your session expired. Please sign in again.");
-                    return;
-                }
                 fetchRemedyWithToken(metrics, token);
             }
 

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authorizeAIRequest } from "../_shared/ai-security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,6 +13,8 @@ serve(async (req) => {
   }
 
   try {
+    const auth = await authorizeAIRequest(req, "ai-mood-recommender");
+    if (auth instanceof Response) return auth;
     const requestBody = await req.json();
     const { user_id, reflection_text } = requestBody;
     const apiKey = Deno.env.get("GEMINI_API_KEY");
@@ -97,8 +100,7 @@ serve(async (req) => {
       }, 400);
     }
     const authorization = req.headers.get("Authorization");
-    const authenticatedUserId = jwtSubject(authorization);
-    if (!authenticatedUserId || authenticatedUserId !== user_id) {
+    if (auth.id !== user_id) {
       return jsonResponse({
         error: "The authenticated user does not match user_id.",
       }, 403);
@@ -252,20 +254,18 @@ Each practice must have a concise title, identify the metric need it addresses, 
     const modelIds = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
     let data: any = null;
     let lastUpstreamStatus = 502;
-    let lastUpstreamResponse: unknown = null;
     for (const modelId of modelIds) {
       let response: Response;
       try {
         response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
             body: JSON.stringify(geminiPayload),
           },
         );
       } catch (error) {
-        lastUpstreamResponse = { error: String(error) };
         continue;
       }
 
@@ -274,7 +274,6 @@ Each practice must have a concise title, identify the metric need it addresses, 
       try {
         data = JSON.parse(responseText);
       } catch {
-        lastUpstreamResponse = responseText;
         data = null;
       }
       if (
@@ -282,7 +281,6 @@ Each practice must have a concise title, identify the metric need it addresses, 
         data.candidates[0]?.content?.parts?.[0]?.text
       ) break;
 
-      lastUpstreamResponse = data ?? responseText;
       // Retry only transient capacity/rate-limit errors or a missing candidate.
       if (response.status !== 429 && response.status !== 503 && response.ok) {
         break;
@@ -296,7 +294,6 @@ Each practice must have a concise title, identify the metric need it addresses, 
       console.error(
         "Gemini models unavailable",
         lastUpstreamStatus,
-        lastUpstreamResponse,
       );
       return new Response(
         JSON.stringify({
@@ -327,7 +324,6 @@ Each practice must have a concise title, identify the metric need it addresses, 
       return new Response(
         JSON.stringify({
           error: "Gemini response is missing its prioritized practices list.",
-          upstream_response: aiResponse,
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -461,20 +457,6 @@ function jsonResponse(body: unknown, status: number): Response {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
     status,
   });
-}
-
-function jwtSubject(authorization: string | null): string | null {
-  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token) return null;
-  try {
-    const payload = token.split(".")[1];
-    if (!payload) return null;
-    const decoded = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    const claims = JSON.parse(decoded);
-    return typeof claims.sub === "string" ? claims.sub : null;
-  } catch {
-    return null;
-  }
 }
 
 function normalizeYouTubeUrl(value: unknown): string | null {

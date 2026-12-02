@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import com.intra.wellness.BuildConfig
 import com.clerk.api.Clerk
 import com.clerk.api.network.serialization.ClerkResult
 import com.clerk.api.session.GetTokenOptions
@@ -13,8 +14,7 @@ import kotlinx.coroutines.launch
 
 /** Thin Java-callable adapter around Clerk's coroutine-based Android hosted-auth API. */
 object ClerkAuthBridge {
-    private const val PUBLISHABLE_KEY =
-        "pk_test_Z3VpZGluZy1vd2wtMjE4MS5jbGVyay5hY2NvdW50cy5kZXYk"
+    private val PUBLISHABLE_KEY = BuildConfig.CLERK_PUBLISHABLE_KEY
 
     interface Callback {
         fun onSessionReady(sessionId: String, supabaseToken: String, clerkSessionToken: String, email: String)

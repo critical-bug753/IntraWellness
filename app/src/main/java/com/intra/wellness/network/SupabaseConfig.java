@@ -1,6 +1,7 @@
 package com.intra.wellness.network;
 
 import android.os.Build;
+import com.intra.wellness.BuildConfig;
 import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,8 @@ public class SupabaseConfig {
     public static final String REST_URL = "https://txihgtzhiovkkrqjziwf.supabase.co/rest/v1/";
     public static final String SUPABASE_URL = "https://txihgtzhiovkkrqjziwf.supabase.co";
 
-    public static final String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR4aWhndHpoaW92a2tycWp6aXdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk5OTU1NTIsImV4cCI6MjEwNTU3MTU1Mn0.nXJ_ZEDiyX1Ofcs4zHhBAq7MAeLgQ5fN2N6bAvPA8us";
+    // Publishable client key only. Never put a service-role or AI provider key here.
+    public static final String SUPABASE_ANON_KEY = BuildConfig.SUPABASE_ANON_KEY;
 
     private static OkHttpClient client;
 

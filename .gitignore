@@ -13,6 +13,14 @@ local-secrets.properties
 !.env.example
 *.jks
 *.keystore
+*.pem
+*.p12
+*.pfx
+*.key
+credentials*.json
+*service-account*.json
+*service_role*.json
+*.credentials
 
 # Android Studio machine-specific state
 .idea/

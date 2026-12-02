@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authorizeAIRequest } from "../_shared/ai-security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,6 +20,8 @@ serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
   try {
+    const auth = await authorizeAIRequest(req, "chat-guide");
+    if (auth instanceof Response) return auth;
     let payload: unknown;
     try {
       payload = await req.json();
@@ -71,10 +74,10 @@ serve(async (req: Request) => {
     for (const modelId of modelIds) {
       try {
         const upstream = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
             signal: AbortSignal.timeout(18_000),
             body: JSON.stringify(geminiPayload),
           },

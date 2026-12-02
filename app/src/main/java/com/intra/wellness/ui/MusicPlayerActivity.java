@@ -192,7 +192,7 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
         adapter.setInteractionsEnabled(false);
         ((TextView) findViewById(R.id.tvResultsHeader)).setText("Finding 25 songs with Gemini…");
 
-        AiMusicSuggestionRepository.suggest(query,
+        AiMusicSuggestionRepository.suggest(this, query,
                 new AiMusicSuggestionRepository.CallbackResult() {
                     @Override public void onSuccess(List<YouTubeTrack> songs) {
                         if (requestId != aiRequestGeneration
