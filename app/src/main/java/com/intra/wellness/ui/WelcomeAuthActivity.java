@@ -7,7 +7,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.ImageView;
-import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -21,7 +20,6 @@ public class WelcomeAuthActivity extends AppCompatActivity {
 
     private AuthManager authManager;
     private MaterialButton btnOpenClerkLogin;
-    private TextView btnDemoMode;
     private ImageView ivAnimatedLogo;
 
     @Override
@@ -39,7 +37,6 @@ public class WelcomeAuthActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
 
         btnOpenClerkLogin = findViewById(R.id.btnOpenClerkLogin);
-        btnDemoMode = findViewById(R.id.btnDemoMode);
         ivAnimatedLogo = findViewById(R.id.ivAnimatedLogo);
 
         setupLogoAnimations();
@@ -49,18 +46,6 @@ public class WelcomeAuthActivity extends AppCompatActivity {
             btnOpenClerkLogin.setOnClickListener(v -> {
                 HapticHelper.performTactileFeedback(v);
                 openClerkHostedAuth();
-            });
-        }
-
-        if (btnDemoMode != null) {
-            btnDemoMode.setOnClickListener(v -> {
-                HapticHelper.performTactileFeedback(v);
-                authManager.saveSession("guest-user-" + System.currentTimeMillis(), "demo-session-id", "seeker@intra.sanctuary", null);
-                Toast.makeText(this, "Welcome to Intra Sanctuary", Toast.LENGTH_SHORT).show();
-                Intent intent = new Intent(this, OnboardingAgeGenderActivity.class);
-                intent.putExtra("EXTRA_EMAIL", "seeker@intra.sanctuary");
-                startActivity(intent);
-                finish();
             });
         }
     }

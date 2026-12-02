@@ -27,6 +27,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.IntraWellness">
 
+        <!-- Google AdMob Sample App ID (required by play-services-ads) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+
         <!-- Initial Entry Activity with Clerk Deep Link Filter -->
         <activity
             android:name=".ui.WelcomeAuthActivity"

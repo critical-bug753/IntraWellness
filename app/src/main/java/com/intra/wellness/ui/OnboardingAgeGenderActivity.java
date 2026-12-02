@@ -52,6 +52,9 @@ public class OnboardingAgeGenderActivity extends AppCompatActivity {
         if (btnMinusAge != null) {
             btnMinusAge.setOnClickListener(v -> {
                 HapticHelper.performTactileFeedback(v);
+                v.animate().scaleX(0.88f).scaleY(0.88f).setDuration(60)
+                        .withEndAction(() -> v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start())
+                        .start();
                 if (age > 13) {
                     age--;
                     updateAgeDisplay(true);
@@ -62,6 +65,9 @@ public class OnboardingAgeGenderActivity extends AppCompatActivity {
         if (btnPlusAge != null) {
             btnPlusAge.setOnClickListener(v -> {
                 HapticHelper.performTactileFeedback(v);
+                v.animate().scaleX(0.88f).scaleY(0.88f).setDuration(60)
+                        .withEndAction(() -> v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start())
+                        .start();
                 if (age < 100) {
                     age++;
                     updateAgeDisplay(true);
@@ -100,12 +106,20 @@ public class OnboardingAgeGenderActivity extends AppCompatActivity {
 
     private void updateAgeDisplay(boolean animate) {
         if (tvAgeDisplay != null) {
-            tvAgeDisplay.setText(age + " years");
+            tvAgeDisplay.setText(String.valueOf(age));
             if (animate) {
-                tvAgeDisplay.animate().scaleX(1.15f).scaleY(1.15f).setDuration(80)
+                tvAgeDisplay.animate().scaleX(1.2f).scaleY(1.2f).setDuration(80)
                         .withEndAction(() -> tvAgeDisplay.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start())
                         .start();
             }
+        }
+        if (btnMinusAge != null) {
+            btnMinusAge.setAlpha(age <= 13 ? 0.35f : 1.0f);
+            btnMinusAge.setEnabled(age > 13);
+        }
+        if (btnPlusAge != null) {
+            btnPlusAge.setAlpha(age >= 100 ? 0.35f : 1.0f);
+            btnPlusAge.setEnabled(age < 100);
         }
     }
 }

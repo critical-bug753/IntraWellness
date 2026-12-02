@@ -10,4 +10,9 @@
     <string name="continue_btn">Continue</string>
     <string name="log_in">Already have an account? Log in</string>
     <string name="sign_up">Need an account? Sign up</string>
+    <string name="cd_decrease_age">Decrease age</string>
+    <string name="cd_increase_age">Increase age</string>
+    <string name="years_old">years old</string>
+    <string name="cd_close_music_player">Close music player</string>
+    <string name="cd_play_track">Play track</string>
 </resources>

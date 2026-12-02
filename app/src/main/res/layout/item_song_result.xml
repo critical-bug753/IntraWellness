@@ -57,14 +57,32 @@
                 android:text="Artist / Channel • 3:45"
                 android:textColor="@color/intra_text_body"
                 android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvSongUrl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:autoLink="web"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="https://www.youtube.com/watch?v=XXXXXXXXXXX"
+                android:textColor="@color/intra_primary"
+                android:textSize="10sp" />
         </LinearLayout>
 
-        <ImageView
+        <ImageButton
             android:id="@+id/ivPlayIndicator"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginStart="8dp"
-            android:src="@drawable/shape_circle_primary"
-            app:tint="@color/intra_primary" />
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_circle_soft_button"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_play"
+            app:tint="@color/intra_primary"
+            android:clickable="false"
+            android:focusable="false"
+            android:contentDescription="@string/cd_play_track" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

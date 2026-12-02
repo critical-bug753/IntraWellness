@@ -33,7 +33,9 @@ import androidx.media.app.NotificationCompat.MediaStyle;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -301,18 +303,27 @@ public final class IntraMusicPlayer {
         return keepPlayingInBackground;
     }
 
+    private String lastSearchQuery = "";
+    private final Set<String> playedTrackIds = new HashSet<>();
+    private boolean isFetchingRelated = false;
+    private boolean aiRecommendationsPlaylist = false;
+
     // -------------------------------------------------------------------------
     // Search
     // -------------------------------------------------------------------------
     public void search(String query) {
         String requestedQuery = query == null ? "" : query.trim();
+        if (!requestedQuery.isEmpty()) {
+            lastSearchQuery = requestedQuery;
+        }
         int generation = ++searchGeneration;
         YouTubeWebSearchEngine.searchWeb(requestedQuery, new YouTubeWebSearchEngine.SearchCallback() {
             @Override public void onResults(List<YouTubeTrack> tracks) {
                 if (generation != searchGeneration) return;
-                List<YouTubeTrack> results = tracks == null ? new ArrayList<>() : new ArrayList<>(tracks);
+                List<YouTubeTrack> results = filterDuplicatesAndPlayed(tracks, null);
                 currentPlaylist = results;
                 currentIndex = -1;
+                aiRecommendationsPlaylist = false;
                 for (PlayerListener l : new ArrayList<>(listeners)) {
                     l.onSearchResults(requestedQuery, results);
                 }
@@ -331,23 +342,175 @@ public final class IntraMusicPlayer {
     // -------------------------------------------------------------------------
     public void playTrack(YouTubeTrack track) {
         if (track == null || track.getId().isEmpty() || playbackWebView == null) return;
+
+        aiRecommendationsPlaylist = false;
+        playedTrackIds.add(track.getId());
         currentTrack = track;
-        currentIndex = -1;
-        for (int i = 0; i < currentPlaylist.size(); i++) {
-            if (currentPlaylist.get(i).getId().equals(track.getId())) {
-                currentIndex = i;
-                break;
+
+        // Check if track is already at current position in radio queue
+        if (currentIndex >= 0 && currentIndex < currentPlaylist.size() && currentPlaylist.get(currentIndex).getId().equals(track.getId())) {
+            currentPositionMs.set(0);
+            durationMs.set(0);
+            loadCurrentTrack();
+            for (PlayerListener l : new ArrayList<>(listeners)) {
+                l.onTrackChanged(track);
             }
+            pendingPlaybackState = true;
+            publishPlaybackState(true);
+            return;
         }
+
+        // Start a fresh Radio Station Queue for this selected song
+        List<YouTubeTrack> radioQueue = new ArrayList<>();
+        radioQueue.add(track);
+        currentPlaylist = radioQueue;
+        currentIndex = 0;
+
+        fetchRecommendedRadioStation(track);
+
         currentPositionMs.set(0);
         durationMs.set(0);
         loadCurrentTrack();
         for (PlayerListener l : new ArrayList<>(listeners)) {
             l.onTrackChanged(track);
         }
-        // Optimistic “playing” state + force auto-start
         pendingPlaybackState = true;
         publishPlaybackState(true);
+    }
+
+    private void playTrackFromQueue(YouTubeTrack track, int queueIndex) {
+        if (track == null || track.getId().isEmpty() || playbackWebView == null) return;
+
+        playedTrackIds.add(track.getId());
+        currentTrack = track;
+        currentIndex = queueIndex;
+
+        if (!aiRecommendationsPlaylist && currentPlaylist.size() - (currentIndex + 1) <= 3) {
+            fetchRecommendedRadioStation(track);
+        }
+
+        currentPositionMs.set(0);
+        durationMs.set(0);
+        loadCurrentTrack();
+        for (PlayerListener l : new ArrayList<>(listeners)) {
+            l.onTrackChanged(track);
+        }
+        pendingPlaybackState = true;
+        publishPlaybackState(true);
+    }
+
+    public List<YouTubeTrack> getCurrentPlaylist() {
+        return new ArrayList<>(currentPlaylist);
+    }
+
+    /** Replaces the current queue with a set of AI-ranked, playable YouTube tracks. */
+    public void setPlaylist(List<YouTubeTrack> tracks) {
+        currentPlaylist = tracks == null ? new ArrayList<>() : new ArrayList<>(tracks);
+        currentIndex = -1;
+        aiRecommendationsPlaylist = true;
+    }
+
+    /** Plays a selected track while preserving the AI-ranked queue for Next/Previous. */
+    public void playTrackFromPlaylist(List<YouTubeTrack> tracks, int position) {
+        setPlaylist(tracks);
+        if (position < 0 || position >= currentPlaylist.size()) return;
+        playTrackFromQueue(currentPlaylist.get(position), position);
+    }
+
+    public boolean isAiRecommendationsPlaylist() {
+        return aiRecommendationsPlaylist;
+    }
+
+    private void fetchRecommendedRadioStation(YouTubeTrack track) {
+        if (isFetchingRelated || track == null) return;
+        isFetchingRelated = true;
+
+        String artist = track.getExtractedArtist();
+        String title = track.getExtractedTitle();
+        String query;
+        if (artist != null && !artist.isEmpty() && !"YouTube".equalsIgnoreCase(artist) && !"Artist".equalsIgnoreCase(artist) && !"Unknown Artist".equalsIgnoreCase(artist)) {
+            query = artist + " official audio songs";
+        } else if (lastSearchQuery != null && !lastSearchQuery.isEmpty()) {
+            query = lastSearchQuery + " songs audio";
+        } else {
+            query = title + " music songs";
+        }
+
+        YouTubeWebSearchEngine.searchWeb(query, new YouTubeWebSearchEngine.SearchCallback() {
+            @Override
+            public void onResults(List<YouTubeTrack> tracks) {
+                isFetchingRelated = false;
+                if (tracks != null && !tracks.isEmpty()) {
+                    List<YouTubeTrack> differentSongs = filterDifferentSongs(tracks, track);
+                    if (!differentSongs.isEmpty()) {
+                        // Append DIFFERENT songs to current radio queue
+                        currentPlaylist.addAll(differentSongs);
+                        for (PlayerListener l : new ArrayList<>(listeners)) {
+                            l.onSearchResults("RADIO_STATION:" + track.getId(), currentPlaylist);
+                        }
+                    }
+                }
+            }
+
+            @Override
+            public void onError(String error) {
+                isFetchingRelated = false;
+            }
+        });
+    }
+
+    private static String cleanSongTitle(String title) {
+        if (title == null) return "";
+        return title.replaceAll("(?i)\\(.*?\\)|\\[.*?\\]|official|video|lyric|audio|full song|hd|4k|remix|cover|feat.*", "")
+                .trim().toLowerCase();
+    }
+
+    private List<YouTubeTrack> filterDifferentSongs(List<YouTubeTrack> incoming, YouTubeTrack baseTrack) {
+        String baseTitleClean = baseTrack != null ? cleanSongTitle(baseTrack.getTitle()) : "";
+        Set<String> seenIds = new HashSet<>(playedTrackIds);
+        if (baseTrack != null) seenIds.add(baseTrack.getId());
+
+        Set<String> seenTitles = new HashSet<>();
+        if (!baseTitleClean.isEmpty()) {
+            seenTitles.add(baseTitleClean);
+        }
+
+        List<YouTubeTrack> filtered = new ArrayList<>();
+        if (incoming != null) {
+            for (YouTubeTrack t : incoming) {
+                if (t == null || t.getId().isEmpty()) continue;
+                if (seenIds.contains(t.getId())) continue;
+
+                String tTitleClean = cleanSongTitle(t.getTitle());
+                if (!tTitleClean.isEmpty() && seenTitles.contains(tTitleClean)) {
+                    continue;
+                }
+
+                seenIds.add(t.getId());
+                if (!tTitleClean.isEmpty()) seenTitles.add(tTitleClean);
+                filtered.add(t);
+            }
+        }
+        return filtered;
+    }
+
+    private List<YouTubeTrack> filterDuplicatesAndPlayed(List<YouTubeTrack> incoming, List<YouTubeTrack> existing) {
+        Set<String> seenIds = new HashSet<>(playedTrackIds);
+        if (existing != null) {
+            for (YouTubeTrack t : existing) {
+                if (t != null) seenIds.add(t.getId());
+            }
+        }
+        List<YouTubeTrack> filtered = new ArrayList<>();
+        if (incoming != null) {
+            for (YouTubeTrack t : incoming) {
+                if (t != null && !t.getId().isEmpty() && !seenIds.contains(t.getId())) {
+                    seenIds.add(t.getId());
+                    filtered.add(t);
+                }
+            }
+        }
+        return filtered;
     }
 
     private void loadCurrentTrack() {
@@ -410,6 +573,29 @@ public final class IntraMusicPlayer {
         } else {
             applyPlaybackState(desiredState);
         }
+    }
+
+    public void play() {
+        if (!playerReady) {
+            pendingPlaybackState = true;
+            publishPlaybackState(true);
+        } else {
+            applyPlaybackState(true);
+        }
+    }
+
+    public void pause() {
+        if (!playerReady) {
+            pendingPlaybackState = false;
+            publishPlaybackState(false);
+        } else {
+            applyPlaybackState(false);
+        }
+    }
+
+    public void stop() {
+        pause();
+        stopBackgroundKeepAlive();
     }
 
     private void applyPlaybackState(boolean shouldPlay) {
@@ -482,14 +668,28 @@ public final class IntraMusicPlayer {
 
     public void nextTrack() {
         if (currentPlaylist.isEmpty()) return;
-        int next = currentIndex < 0 ? 0 : (currentIndex + 1) % currentPlaylist.size();
-        playTrack(currentPlaylist.get(next));
+        int nextIndex = currentIndex + 1;
+        if (nextIndex >= currentPlaylist.size()) {
+            if (!aiRecommendationsPlaylist && currentTrack != null) {
+                fetchRecommendedRadioStation(currentTrack);
+            }
+            nextIndex = 0;
+        }
+        if (nextIndex < currentPlaylist.size()) {
+            YouTubeTrack nextTrack = currentPlaylist.get(nextIndex);
+            playTrackFromQueue(nextTrack, nextIndex);
+        }
     }
 
     public void previousTrack() {
         if (currentPlaylist.isEmpty()) return;
-        int previous = currentIndex <= 0 ? currentPlaylist.size() - 1 : currentIndex - 1;
-        playTrack(currentPlaylist.get(previous));
+        int prevIndex = currentIndex - 1;
+        if (prevIndex < 0) {
+            prevIndex = currentPlaylist.size() - 1;
+        }
+        if (prevIndex < currentPlaylist.size()) {
+            playTrackFromQueue(currentPlaylist.get(prevIndex), prevIndex);
+        }
     }
 
     public void addListener(PlayerListener listener) {

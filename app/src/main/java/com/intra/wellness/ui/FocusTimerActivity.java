@@ -55,7 +55,11 @@ public class FocusTimerActivity extends AppCompatActivity implements IntraMusicP
             statusLabel.setText("A QUIET MOMENT");
         }
         ImageButton close = findViewById(R.id.btnClosePractice);
-        close.setOnClickListener(v -> { HapticHelper.performTactileFeedback(v); finish(); });
+        close.setOnClickListener(v -> {
+            HapticHelper.performTactileFeedback(v);
+            stopMeditationMusic();
+            finish();
+        });
         startButton.setOnClickListener(v -> {
             HapticHelper.performTactileFeedback(v);
             if (running) pauseTimer(); else startTimer();
@@ -110,8 +114,8 @@ public class FocusTimerActivity extends AppCompatActivity implements IntraMusicP
         
         if (!energyMode && !meditationMusicStarted) {
             musicPlayer.search("5 minutes meditation");
-        } else if (!energyMode) {
-            musicPlayer.onResume();
+        } else if (!energyMode && musicPlayer != null) {
+            musicPlayer.play();
         }
         
         timer = new CountDownTimer(remainingMillis, 250L) {
@@ -122,7 +126,7 @@ public class FocusTimerActivity extends AppCompatActivity implements IntraMusicP
             @Override public void onFinish() {
                 remainingMillis = 0L;
                 running = false;
-                if (!energyMode) musicPlayer.onPause();
+                if (!energyMode) stopMeditationMusic();
                 updateDisplay();
                 statusLabel.setText("WELL DONE");
                 startButton.setText("Session complete");
@@ -134,9 +138,17 @@ public class FocusTimerActivity extends AppCompatActivity implements IntraMusicP
     private void pauseTimer() {
         running = false;
         if (timer != null) timer.cancel();
-        if (!energyMode) musicPlayer.onPause();
+        if (!energyMode && musicPlayer != null) {
+            musicPlayer.pause();
+        }
         startButton.setText("Continue session");
         statusLabel.setText("PAUSED • TAKE YOUR TIME");
+    }
+
+    private void stopMeditationMusic() {
+        if (musicPlayer != null) {
+            musicPlayer.stop();
+        }
     }
 
     private void updateDisplay() {
@@ -145,11 +157,20 @@ public class FocusTimerActivity extends AppCompatActivity implements IntraMusicP
         progress.setProgress((int) ((SESSION_MILLIS - remainingMillis) * 300L / SESSION_MILLIS));
     }
 
+    @Override protected void onPause() {
+        super.onPause();
+        if (running) {
+            pauseTimer();
+        }
+    }
+
     @Override protected void onDestroy() {
         if (timer != null) timer.cancel();
+        if (!energyMode) {
+            stopMeditationMusic();
+        }
         if (musicPlayer != null) {
             musicPlayer.removeListener(this);
-            if (!energyMode) musicPlayer.onPause();
         }
         super.onDestroy();
     }

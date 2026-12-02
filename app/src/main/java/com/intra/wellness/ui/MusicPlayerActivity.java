@@ -18,6 +18,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.intra.wellness.R;
 import com.intra.wellness.music.IntraMusicPlayer;
+import com.intra.wellness.music.AiMusicSuggestionRepository;
 import com.intra.wellness.music.YouTubeTrack;
 import com.intra.wellness.utils.HapticHelper;
 import com.intra.wellness.utils.NavigationHelper;
@@ -32,6 +33,8 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
     private IntraMusicPlayer musicPlayer;
     private RecyclerView rvSearchResults;
     private SearchResultAdapter adapter;
+    private int aiRequestGeneration = 0;
+    private boolean aiPlaylistDisplayed = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,14 +66,14 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
                 HapticHelper.performTactileFeedback(v);
                 String query = etSearch.getText() != null ? etSearch.getText().toString().trim() : "";
                 if (!query.isEmpty()) {
-                    searchYouTubeFirst(query);
+                    searchGeminiSongRecommendations(query);
                 }
             });
         }
 
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
             String query = v.getText() == null ? "" : v.getText().toString().trim();
-            if (!query.isEmpty()) searchYouTubeFirst(query);
+            if (!query.isEmpty()) searchGeminiSongRecommendations(query);
             return true;
         });
 
@@ -97,7 +100,7 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
             String initialQuery = getIntent().getStringExtra(EXTRA_INITIAL_SEARCH_QUERY);
             if (initialQuery != null && !initialQuery.trim().isEmpty()) {
             etSearch.setText(initialQuery.trim());
-            searchYouTubeFirst(initialQuery.trim());
+            searchGeminiSongRecommendations(initialQuery.trim());
             }
         }
 
@@ -124,12 +127,15 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
 
     private String activeSearchQuery = "";
 
-    private void searchYouTubeFirst(String query) {
+    private void searchGeminiSongRecommendations(String query) {
         activeSearchQuery = query == null ? "" : query.trim();
         if (activeSearchQuery.isEmpty()) return;
-        ((TextView) findViewById(R.id.tvResultsHeader)).setText("Searching YouTube first…");
+        aiRequestGeneration++;
+        aiPlaylistDisplayed = false;
+        adapter.setInteractionsEnabled(false);
+        ((TextView) findViewById(R.id.tvResultsHeader)).setText("Finding songs with Gemini…");
         adapter.updateData(new ArrayList<>());
-        musicPlayer.search(activeSearchQuery);
+        requestAiRecommendations(activeSearchQuery);
     }
 
     private void setupMoodChips() {
@@ -144,7 +150,7 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
             else if (id == R.id.chipSleep) query = "sleep sanctuary delta waves";
 
             if (!query.isEmpty()) {
-                searchYouTubeFirst(query);
+                searchGeminiSongRecommendations(query);
                 ((TextInputEditText)findViewById(R.id.etSearchMusic)).setText("");
             }
         };
@@ -159,21 +165,66 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
     @Override
     public void onSearchResults(String query, List<YouTubeTrack> tracks) {
         runOnUiThread(() -> {
-            if (!query.equalsIgnoreCase(activeSearchQuery)) return;
-            if (tracks.isEmpty()) {
-                adapter.updateData(new ArrayList<>());
-                ((TextView) findViewById(R.id.tvResultsHeader)).setText("No YouTube results found.");
+            if (tracks == null || tracks.isEmpty()) {
+                if (query.equalsIgnoreCase(activeSearchQuery)) {
+                    adapter.updateData(new ArrayList<>());
+                    adapter.setInteractionsEnabled(true);
+                    ((TextView) findViewById(R.id.tvResultsHeader)).setText("No music songs found.");
+                }
                 return;
             }
+
+            if (query.startsWith("RADIO_STATION:")) {
+                adapter.updateData(tracks);
+                adapter.setInteractionsEnabled(true);
+                ((TextView) findViewById(R.id.tvResultsHeader)).setText("🎵 Related Songs Playlist (" + tracks.size() + ")");
+                return;
+            }
+
             adapter.updateData(tracks);
-            ((TextView) findViewById(R.id.tvResultsHeader)).setText("YouTube results");
+            adapter.setInteractionsEnabled(true);
+            ((TextView) findViewById(R.id.tvResultsHeader)).setText("Music Songs (" + tracks.size() + ")");
         });
+    }
+
+    private void requestAiRecommendations(String query) {
+        final int requestId = aiRequestGeneration;
+        adapter.setInteractionsEnabled(false);
+        ((TextView) findViewById(R.id.tvResultsHeader)).setText("Finding 25 songs with Gemini…");
+
+        AiMusicSuggestionRepository.suggest(query,
+                new AiMusicSuggestionRepository.CallbackResult() {
+                    @Override public void onSuccess(List<YouTubeTrack> songs) {
+                        if (requestId != aiRequestGeneration
+                                || !query.equalsIgnoreCase(activeSearchQuery)) return;
+                        if (songs == null || songs.isEmpty()) {
+                            onError("No playable recommendations were returned.");
+                            return;
+                        }
+                        aiPlaylistDisplayed = true;
+                        musicPlayer.setPlaylist(songs);
+                        adapter.updateData(songs);
+                        adapter.setInteractionsEnabled(true);
+                        ((TextView) findViewById(R.id.tvResultsHeader)).setText(
+                                "AI Song Recommendations (" + songs.size() + ")");
+                    }
+
+                    @Override public void onError(String message) {
+                        if (requestId != aiRequestGeneration
+                                || !query.equalsIgnoreCase(activeSearchQuery)) return;
+                        aiPlaylistDisplayed = false;
+                        adapter.updateData(new ArrayList<>());
+                        adapter.setInteractionsEnabled(true);
+                        ((TextView) findViewById(R.id.tvResultsHeader)).setText(message);
+                    }
+                });
     }
 
     @Override
     public void onSearchError(String query, String error) {
         runOnUiThread(() -> {
-            if (!query.equalsIgnoreCase(activeSearchQuery)) return;
+            if (!query.equalsIgnoreCase(activeSearchQuery) && !query.startsWith("RELATED_PLAYLIST:")) return;
+            adapter.setInteractionsEnabled(true);
             ((TextView) findViewById(R.id.tvResultsHeader)).setText("YouTube search failed: " + error);
         });
     }
@@ -188,6 +239,15 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
                 ((TextView) findViewById(R.id.tvCurrentArtist)).setText(track.getArtist());
                 Glide.with(this).load(track.getThumbnail()).into((ImageView) findViewById(R.id.ivCurrentThumbnail));
                 onPlaybackStateChanged(musicPlayer.isPlaying());
+            }
+            List<YouTubeTrack> playlist = musicPlayer.getCurrentPlaylist();
+            if (!playlist.isEmpty()) {
+                adapter.updateData(playlist);
+                adapter.setInteractionsEnabled(true);
+                String label = musicPlayer.isAiRecommendationsPlaylist()
+                        ? "AI Song Recommendations (" + playlist.size() + ")"
+                        : "🎵 Related Songs Playlist (" + playlist.size() + ")";
+                ((TextView) findViewById(R.id.tvResultsHeader)).setText(label);
             }
         });
     }
@@ -223,8 +283,13 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
 
     private class SearchResultAdapter extends RecyclerView.Adapter<SearchResultAdapter.ViewHolder> {
         private List<YouTubeTrack> tracks;
+        private boolean interactionsEnabled = true;
         public SearchResultAdapter(List<YouTubeTrack> tracks) { this.tracks = tracks; }
         public void updateData(List<YouTubeTrack> newTracks) { this.tracks = newTracks; notifyDataSetChanged(); }
+        public void setInteractionsEnabled(boolean enabled) {
+            interactionsEnabled = enabled;
+            notifyDataSetChanged();
+        }
 
         @NonNull
         @Override
@@ -237,11 +302,17 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
             YouTubeTrack track = tracks.get(position);
             holder.tvTitle.setText(track.getTitle());
             holder.tvArtist.setText(track.getArtist());
+            holder.tvUrl.setText(track.getUrl());
             Glide.with(holder.itemView).load(track.getThumbnail()).into(holder.ivThumbnail);
-            holder.itemView.setOnClickListener(v -> {
+            holder.itemView.setEnabled(interactionsEnabled);
+            holder.itemView.setOnClickListener(interactionsEnabled ? v -> {
                 HapticHelper.performTactileFeedback(v);
-                musicPlayer.playTrack(track);
-            });
+                if (aiPlaylistDisplayed) {
+                    musicPlayer.playTrackFromPlaylist(tracks, holder.getBindingAdapterPosition());
+                } else {
+                    musicPlayer.playTrack(track);
+                }
+            } : null);
         }
 
         @Override
@@ -249,12 +320,13 @@ public class MusicPlayerActivity extends AppCompatActivity implements IntraMusic
 
         class ViewHolder extends RecyclerView.ViewHolder {
             ImageView ivThumbnail;
-            TextView tvTitle, tvArtist;
+            TextView tvTitle, tvArtist, tvUrl;
             ViewHolder(View v) {
                 super(v);
                 ivThumbnail = v.findViewById(R.id.ivThumbnail);
                 tvTitle = v.findViewById(R.id.tvTitle);
                 tvArtist = v.findViewById(R.id.tvArtist);
+                tvUrl = v.findViewById(R.id.tvSongUrl);
             }
         }
     }

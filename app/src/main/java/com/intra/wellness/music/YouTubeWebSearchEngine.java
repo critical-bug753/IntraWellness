@@ -52,12 +52,27 @@ public final class YouTubeWebSearchEngine {
             return;
         }
 
+        String searchQuery = normalizedQuery;
+        String lower = searchQuery.toLowerCase();
+        if (!lower.contains("song")
+                && !lower.contains("music")
+                && !lower.contains("audio")
+                && !lower.contains("lofi")
+                && !lower.contains("waves")
+                && !lower.contains("ambient")
+                && !lower.contains("playlist")
+                && !lower.contains("meditation")) {
+            searchQuery += " song";
+        }
+
         HttpUrl url = HttpUrl.parse(API_URL).newBuilder()
                 .addQueryParameter("part", "snippet")
                 .addQueryParameter("type", "video")
+                .addQueryParameter("videoCategoryId", "10") // Strict YouTube Music category (10)
+                .addQueryParameter("videoSyndicated", "true") // Playable syndicated media content
                 .addQueryParameter("videoEmbeddable", "true")
-                .addQueryParameter("maxResults", "20")
-                .addQueryParameter("q", normalizedQuery)
+                .addQueryParameter("maxResults", "25")
+                .addQueryParameter("q", searchQuery)
                 .addQueryParameter("key", apiKey.trim())
                 .build();
 
@@ -72,23 +87,52 @@ public final class YouTubeWebSearchEngine {
 
         HTTP.newCall(request).enqueue(new Callback() {
             @Override public void onFailure(Call call, IOException error) {
+                List<YouTubeTrack> fallback = MusicRepository.searchFallbackYouTubeTracks(normalizedQuery);
+                if (!fallback.isEmpty()) {
+                    MAIN.post(() -> callback.onResults(fallback));
+                    return;
+                }
                 MAIN.post(() -> callback.onError("YouTube search failed: " + error.getMessage()));
             }
 
             @Override public void onResponse(Call call, Response response) throws IOException {
                 String responseBody = response.body() == null ? "" : response.body().string();
                 if (!response.isSuccessful()) {
+                    List<YouTubeTrack> fallback = MusicRepository.searchFallbackYouTubeTracks(normalizedQuery);
+                    if (!fallback.isEmpty()) {
+                        MAIN.post(() -> callback.onResults(fallback));
+                        return;
+                    }
                     MAIN.post(() -> callback.onError(readApiError(response.code(), responseBody)));
                     return;
                 }
                 try {
                     List<YouTubeTrack> tracks = parseResults(responseBody);
+                    if (tracks.isEmpty()) {
+                        List<YouTubeTrack> fallback = MusicRepository.searchFallbackYouTubeTracks(normalizedQuery);
+                        MAIN.post(() -> callback.onResults(fallback));
+                        return;
+                    }
                     MAIN.post(() -> callback.onResults(tracks));
                 } catch (Exception error) {
+                    List<YouTubeTrack> fallback = MusicRepository.searchFallbackYouTubeTracks(normalizedQuery);
+                    if (!fallback.isEmpty()) {
+                        MAIN.post(() -> callback.onResults(fallback));
+                        return;
+                    }
                     MAIN.post(() -> callback.onError("YouTube returned an unreadable search response."));
                 }
             }
         });
+    }
+
+    private static String cleanHtmlEntities(String text) {
+        if (text == null) return "";
+        return text.replace("&amp;", "&")
+                .replace("&#39;", "'")
+                .replace("&quot;", "\"")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">");
     }
 
     private static List<YouTubeTrack> parseResults(String json) {
@@ -102,8 +146,18 @@ public final class YouTubeWebSearchEngine {
             JsonObject id = object(item, "id");
             JsonObject snippet = object(item, "snippet");
             String videoId = string(id, "videoId");
-            String title = string(snippet, "title");
-            if (videoId.isEmpty() || title.isEmpty()) continue;
+            String rawTitle = cleanHtmlEntities(string(snippet, "title"));
+            String channelTitle = cleanHtmlEntities(string(snippet, "channelTitle"));
+            if (videoId.isEmpty() || rawTitle.isEmpty()) continue;
+            if (isNonMusicContent(rawTitle, channelTitle)) continue;
+
+            String displayTitle = rawTitle;
+            String displayArtist = channelTitle;
+            if (rawTitle.contains(" - ")) {
+                String[] parts = rawTitle.split(" - ", 2);
+                displayArtist = parts[0].trim();
+                displayTitle = parts[1].trim();
+            }
 
             JsonObject thumbnails = object(snippet, "thumbnails");
             String thumbnail = firstNonEmpty(
@@ -111,9 +165,29 @@ public final class YouTubeWebSearchEngine {
                     string(object(thumbnails, "medium"), "url"),
                     string(object(thumbnails, "default"), "url"),
                     "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg");
-            tracks.add(new YouTubeTrack(videoId, title, string(snippet, "channelTitle"), "", thumbnail));
+            tracks.add(new YouTubeTrack(videoId, displayTitle, displayArtist, "", thumbnail));
         }
         return tracks;
+    }
+
+    private static boolean isNonMusicContent(String title, String channelTitle) {
+        String lowerTitle = title.toLowerCase();
+        String lowerChannel = channelTitle.toLowerCase();
+        String[] nonMusicKeywords = {
+                "podcast", "full episode", "gameplay", "vlog", "interview",
+                "reaction", "tutorial", "review", "how to", "news", "documentary",
+                "trailer", "movie", "film", "teaser", "sports", "highlights",
+                "behind the scenes", "bts", "making of", "scene", "clip", "episode",
+                "talk", "speech", "status", "whatsapp", "shorts", "edit", "commentary",
+                "explained", "unboxing", "discussion", "press conference", "promo",
+                "promotional", "funny", "comedy"
+        };
+        for (String keyword : nonMusicKeywords) {
+            if (lowerTitle.contains(keyword) || lowerChannel.contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String readApiError(int statusCode, String body) {
